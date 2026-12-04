@@ -1,0 +1,4 @@
+Shields 0.1.1, from https://github.com/idumych/basilisk-shields at a9e384b
+(copied unchanged by tools/sync-shields.sh; MPL-2.0, see LICENSE and the
+Ported-from notes in modules/). Not copied: bootstrap.js and ShieldsUI.jsm
+(Basilisk's window); PowerNet's front end is chrome/content/shields-ui.js.
