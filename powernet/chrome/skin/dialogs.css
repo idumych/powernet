@@ -57,7 +57,7 @@ button {
  * menu bar 0-19; list 0,20 to 301,186 with the vertical scroll bar (always
  * there) on its right, 14 wide; a 14 px horizontal scroll bar strip at the
  * bottom with the resize knob under the vertical bar.
- * Rows: 43 px; icon 32 x 32 at 5,6; name from x 45, baseline 15; the size or
+ * Rows: 43 px; icon 32 x 32 at 5,26 in the window; name from x 45, baseline 15; the size or
  * progress under it, baseline 28. */
 #dl-list {
   margin: 0;
@@ -70,13 +70,19 @@ button {
   padding: 0;
   -moz-box-align: start;
 }
+/* Haiku's list frame takes 3 px; the icon still lands at NetPositive's 5,26
+   in the window, and the text at x 45 */
 .dl-icon {
   width: 32px;
   height: 32px;
-  margin: 6px 8px 5px 5px;
+  margin: 3px 8px 5px 2px;
 }
+/* Haiku's 12 pt plain font is bigger than BeOS's 10 pt: keep the baselines */
 .dl-text {
-  margin: 4px 0 0 0;
+  margin: -1px 0 0 0;
+}
+.dl-status {
+  margin-top: -4px !important;
 }
 .dl-text > label {
   margin: 0;
@@ -98,14 +104,17 @@ button {
  * Positions below are NetPositive's, relative to the panel's top (y 30). */
 #prefs-tabbox  { margin: 0; }
 #prefs-tabs    { margin: 10px 0 0 5px; }
+#prefs-tabs > tab { padding-left: 6px; padding-right: 6px; }
 #prefs-panels  { margin: 0; padding: 0; }
 #prefs-panels > vbox { padding: 0; }
 #prefs-buttons { margin: 0; padding: 0; height: 46px; }
 #prefs-cancel  { width: 73px; height: 23px; margin: 0 8px 0 0; }
 #prefs-ok      { width: 81px; height: 31px; margin: 0 8px 0 0; }
 
-.pn-form            { margin: 8px 14px 0 6px; }
-.pn-form row        { margin-bottom: 3px; }
+/* Haiku's text fields would be 28 px tall here; 24 keeps NetPositive's rows */
+#prefs-panels textbox { height: 24px; }
+.pn-form            { margin: 5px 14px 0 6px; }
+.pn-form row        { margin-bottom: 1px; }
 .pn-form label      { text-align: right; margin: 0 4px 0 0; }
 .pn-labels          { width: 163px; }   /* fields start at x 173 */
 .pn-cache-labels    { width: 94px; }    /* fields start at x 100 */
@@ -119,33 +128,41 @@ separator.groove    { margin: 10px 10px 8px; }
 
 /* General: fields 173-386 at 12, 37, 62; pop-ups at 89, 116; the line at
  * 153; the check box at 170; the days field 234-316 at 193 */
-#general-sep        { margin-top: 12px; }
+#general-sep        { margin-top: 14px; }
+#p-autolaunch       { margin-top: 8px; }
+#pane-general > .pn-line { margin-top: 3px; }
 
 /* Display: encoding pop-up at x 103, y 23; font rows at 48 and 73 (pop-ups
  * at x 103, 250, 344); line at 92; check boxes from 106, 20 apart, in two
  * columns at x 18 and 213 with a divider at x 201 */
-.pn-fonts            { margin: 3px 0 0 6px; }
-.pn-font-labels      { width: 93px; }
+.pn-fonts            { margin: -2px 0 0 6px; }
+.pn-font-labels      { width: 87px; }
 .pn-fonts label      { text-align: right; margin: 0 4px 0 0; }
-.pn-fontname         { width: 92px; margin: 0; }
-.pn-size             { width: 30px; margin: 0; }
-.pn-gap              { margin-left: 20px !important; }
-#display-checks      { margin: 0 0 0 14px; }
-#display-checks checkbox { margin: 0 0 3px; }
+.pn-fontname         { width: 80px; margin: 0; }
+.pn-size             { width: 44px; margin: 0; }
+.pn-gap              { margin-left: 10px !important; }
+#p-encoding          { width: 90px; }
+#display-sep         { margin-top: 2px; }
+#display-checks      { margin: 0 0 0 16px; }
+#display-checks checkbox { margin: 0 0 2px; }
 #display-left        { width: 180px; }
 #display-divider     { margin: 0 10px 0 2px; }
 
 /* Connections: the proxy group 16,21 to 385,102 (check box in its frame);
  * HTTP and FTP rows at 47 and 77, host 67-280, port 322-371; the line at 122
  * with its field at x 240-292 */
-#proxy-group        { margin: 10px 15px 0 16px; }
+#proxy-group        { margin: 14px 15px 0 16px;
+                      border: 1px solid ThreeDShadow; }
+#proxy-group > caption { font-weight: normal; }
+#proxy-group > grid { margin: -8px 0 5px; }
 .pn-proxy-labels    { width: 46px; }
 #proxy-group label  { text-align: right; margin: 0 4px 0 0; }
 .pn-port            { width: 50px; }
 #proxy-group textbox { margin: 3px 0; }
-#connections-line   { margin-top: 10px; }
+#connections-line   { margin-top: 11px; }
 
 /* Cache: fields 100-386 at 22 and 75, pop-up at 48, Clear now 100,92 73 x 22 */
 #p-clearcache       { width: 73px; height: 23px; }
 
 /* Security: pop-up at x 202, y 23; check boxes at 44 and 64 */
+#pane-security > checkbox { margin-top: 1px; margin-bottom: 1px; }

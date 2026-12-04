@@ -223,7 +223,12 @@ var Prefs = {
     set("network.cookie.cookieBehavior", cookie == "reject" ? 2 : 0);
     set("network.cookie.lifetimePolicy", cookie == "ask" ? 1 : 0);
 
-    set("network.proxy.type", this.$("p-proxy").checked ? 1 : 0);
+    // on: manual proxies; off: none, but only if they were on (else keep UXP's
+    // own setting, e.g. the system's proxies)
+    if (this.$("p-proxy").checked)
+      set("network.proxy.type", 1);
+    else if (this.pref("network.proxy.type", 0) == 1)
+      set("network.proxy.type", 0);
 
     let dir = this.$("p-cachedir").value.trim();
     if (dir && dir != this.cacheDir())

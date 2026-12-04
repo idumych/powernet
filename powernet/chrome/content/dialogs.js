@@ -57,4 +57,15 @@ var PNDialog = {
   },
 };
 
-window.addEventListener("load", () => setTimeout(() => PNDialog.dumpLayout(), 500));
+window.addEventListener("load", () => {
+  // UXP opens top-level windows at least 100 px tall; NetPositive's small
+  // windows are 80. Ask again for the size the window element gives.
+  let root = document.documentElement;
+  let w = Number(root.getAttribute("width"));
+  let h = Number(root.getAttribute("height"));
+  if (w && h && (window.innerWidth != w || window.innerHeight != h)) {
+    window.innerWidth = w;
+    window.innerHeight = h;
+  }
+  setTimeout(() => PNDialog.dumpLayout(), 500);
+});

@@ -14,8 +14,11 @@
     var About = {
       init() {
         let page = document.getElementById("about-page");
-        page.addEventListener("load", () => {
+        let fill = () => {
           let doc = page.contentDocument;
+          if (!doc || !doc.getElementById("version") || doc.documentElement.hasAttribute("filled"))
+            return;
+          doc.documentElement.setAttribute("filled", "true");
           doc.getElementById("version").textContent = Services.appinfo.version;
           doc.getElementById("engine").textContent = Services.appinfo.platformVersion;
           // links open in a browser window, as NetPositive's do
@@ -28,7 +31,9 @@
             if (w)
               w.PN.newWindowWith(a.href);
           });
-        }, true);
+        };
+        page.addEventListener("load", fill, true);
+        fill();
       },
     };
   ]]></script>

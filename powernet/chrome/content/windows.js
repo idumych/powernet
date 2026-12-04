@@ -13,7 +13,7 @@ Object.assign(PN, {
         return w;
       }
     }
-    return window.openDialog(url, "", "chrome,dialog=no," + features);
+    return window.openDialog(url, "", "chrome," + features);
   },
 
   windowsOfType(type) {
@@ -31,30 +31,32 @@ Object.assign(PN, {
 
   find() {
     this.openWindow("chrome://powernet/content/find.xul", "powernet:find",
-                    "dependent,alwaysRaised" + this.near(12, 268), true);
+                    "dialog,dependent" + this.near(12, 268), true);   // a floating window
   },
 
-  // Search the page for the Find window's text, from the selection onwards.
+  // Search the page for the Find window's text, from the selection onwards,
+  // wrapping at the end (UXP's type-ahead find, as the find bar uses it).
   findAgain() {
     if (!this.findText) {
       this.find();
       return;
     }
-    let finder = this.browser.docShell.QueryInterface(Ci.nsIInterfaceRequestor)
-                     .getInterface(Ci.nsIWebBrowserFind);
-    finder.searchString = this.findText;
-    finder.matchCase = false;
-    finder.wrapFind = true;
-    finder.entireWord = false;
-    finder.findBackwards = false;
-    finder.searchFrames = true;
-    if (!finder.findNext())
+    if (!this._typeahead) {
+      this._typeahead = Cc["@mozilla.org/typeaheadfind;1"].createInstance(Ci.nsITypeAheadFind);
+      this._typeahead.init(this.browser.docShell);
+    }
+    let taf = this._typeahead;
+    taf.caseSensitive = false;
+    taf.entireWord = false;
+    let result = taf.searchString == this.findText ? taf.findAgain(false, false)
+                                                   : taf.find(this.findText, false);
+    if (result == Ci.nsITypeAheadFind.FIND_NOTFOUND)
       Cc["@mozilla.org/sound;1"].createInstance(Ci.nsISound).beep();
   },
 
   openLocation() {
     this.openWindow("chrome://powernet/content/openlocation.xul", "powernet:location",
-                    "dependent" + this.near(10, 268), true);
+                    "dialog=no,dependent" + this.near(10, 268), true);
   },
 
   showDownloads() {
@@ -72,12 +74,12 @@ Object.assign(PN, {
 
   about() {
     this.openWindow("chrome://powernet/content/about.xul", "powernet:about",
-                    "centerscreen", false);
+                    "dialog=no,centerscreen", false);
   },
 
   preferences() {
     this.openWindow("chrome://powernet/content/preferences.xul", "powernet:preferences",
-                    "centerscreen", false);
+                    "dialog=no,centerscreen", false);
   },
 
   // What File ▸ New opens, as Preferences ▸ General ▸ New windows says.
