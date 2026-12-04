@@ -1,0 +1,30 @@
+name			powernet
+version			@VERSION@-@REVISION@
+architecture		@ARCH@
+summary			"PowerNet, a NetPositive-style web browser for Haiku and Renku OS"
+description		"@DESCRIPTION@"
+packager		"The PowerNet contributors"
+vendor			"The PowerNet contributors"
+copyrights		{
+	"The PowerNet contributors"
+	"Mozilla Foundation and contributors"
+	"GUST e-foundry (TeX Gyre fonts)"
+}
+licenses		{
+	"MPL v2.0"
+	"GUST Font License"
+}
+urls			{
+	"https://github.com/idumych/powernet"
+}
+
+provides		{
+	powernet = @VERSION@
+	app:PowerNet = @VERSION@
+	cmd:powernet = @VERSION@
+}
+
+requires		{
+	haiku >= r1~beta6
+@REQUIRES@
+}

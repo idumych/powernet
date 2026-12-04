@@ -1,0 +1,1 @@
+PowerNet is a web browser for Haiku and Renku OS that looks and works like NetPositive, the browser of BeOS 5, built on the Unified XUL Platform (UXP). It ships TeX Gyre Heros, Termes and Cursor (GUST Font License), free fonts of the designs NetPositive used, and installs them as system fonts. It is an independent community project, not affiliated with Be, Inc. or its successors.

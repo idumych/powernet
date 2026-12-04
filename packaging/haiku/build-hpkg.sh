@@ -1,0 +1,61 @@
+#!/bin/sh
+# Build powernet-<VERSION>-<REVISION>-x86_64.hpkg from a packaged objdir.
+#
+#   make -C OBJDIR package MOZ_DISABLE_PRECOMPILED_STARTUPCACHE=1  # stages OBJDIR/dist/powernet
+#   packaging/haiku/build-hpkg.sh [OBJDIR] [OUTDIR]
+#
+# Run on Haiku (needs package and mimeset). Installs to apps/PowerNet with a
+# Deskbar link and bin/powernet, the TeX Gyre fonts as system fonts in
+# data/fonts/otfonts/PowerNet (page content can't use chrome's @font-face
+# fonts), and the licence texts. Version and requirements come from haiku-app.env.
+set -e
+
+here=$(cd "$(dirname "$0")" && pwd)
+top=$(cd "$here/../.." && pwd)
+. "$top/haiku-app.env"
+objdir=${1:-${MOZ_OBJDIR:-$top/../obj}}
+outdir=${2:-.}
+arch=x86_64
+appdir="$objdir/dist/powernet"
+fonts="$top/powernet/chrome/skin/fonts"
+
+if [ ! -x "$appdir/powernet" ]; then
+	echo "build-hpkg.sh: $appdir/powernet not found; run make package first" >&2
+	exit 1
+fi
+
+stage=$(mktemp -d "${TMPDIR:-/tmp}/powernet-hpkg.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+
+mkdir -p "$stage/apps/PowerNet" "$stage/bin" "$stage/data/deskbar/menu/Applications" \
+	"$stage/data/fonts/otfonts/PowerNet" "$stage/data/licenses"
+cp -a "$appdir/." "$stage/apps/PowerNet/"
+ln -s ../../../../apps/PowerNet/powernet "$stage/data/deskbar/menu/Applications/PowerNet"
+ln -s ../apps/PowerNet/powernet "$stage/bin/powernet"
+
+# Licences: next to the app, and the font licence where Haiku looks for the
+# licences a package names.
+cp "$top/LICENSE" "$stage/apps/PowerNet/LICENSE"
+cp "$fonts/GUST-FONT-LICENSE.txt" "$stage/apps/PowerNet/GUST-FONT-LICENSE.txt"
+cp "$fonts/GUST-FONT-LICENSE.txt" "$stage/data/licenses/GUST Font License"
+
+# The fonts, for web pages too.
+cp "$fonts"/*.otf "$fonts/GUST-FONT-LICENSE.txt" "$stage/data/fonts/otfonts/PowerNet/"
+
+# Tracker reads the signature and icon attached at link time.
+mimeset -f "$stage/apps/PowerNet/powernet" 2>/dev/null || true
+
+# Description: one paragraph; quotes and sed specials escaped.
+description=$(tr '\n' ' ' < "$here/description.txt" | sed -e 's/ *$//' \
+	-e 's/["\\]/\\\\\\&/g' -e 's/[&|]/\\&/g')
+req=$(for r in $HPKG_REQUIRES_EXTRA; do printf '\t%s\\n' "$r"; done)
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@REVISION@/$REVISION/g" -e "s/@ARCH@/$arch/" \
+	-e "s|@DESCRIPTION@|$description|" -e "s|^@REQUIRES@\$|$req|" \
+	"$here/PackageInfo.in" > "$stage/.PackageInfo"
+
+mkdir -p "$outdir"
+outdir=$(cd "$outdir" && pwd)
+out="$outdir/$APP_CMD-$VERSION-$REVISION-$arch.hpkg"
+rm -f "$out"
+package create -C "$stage" -i "$stage/.PackageInfo" "$out"
+echo "$out"
