@@ -47,7 +47,7 @@ var PNDialog = {
   dumpLayout() {
     if (!this.pref("powernet.debug.layout", false))
       return;
-    let lines = [`LAYOUT ${document.documentElement.id} window ${window.innerWidth}x${window.innerHeight}`];
+    let lines = [`LAYOUT ${document.documentElement.id} window ${window.innerWidth}x${window.innerHeight} at ${Math.round(window.mozInnerScreenX)},${Math.round(window.mozInnerScreenY)}`];
     for (let el of document.querySelectorAll("[id]")) {
       let r = el.getBoundingClientRect();
       if (r.width && r.height)

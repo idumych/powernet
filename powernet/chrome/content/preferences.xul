@@ -134,7 +134,7 @@
         <groupbox id="proxy-group">
           <caption><checkbox id="p-proxy" label="Enable proxies" oncommand="Prefs.updateProxies();"/></caption>
           <grid>
-            <columns><column class="pn-proxy-labels"/><column flex="1"/><column/><column/></columns>
+            <columns><column class="pn-proxy-labels"/><column/><column/><column/></columns>
             <rows>
               <row align="center">
                 <label value="HTTP:" class="pn-proxy" control="p-http"/>

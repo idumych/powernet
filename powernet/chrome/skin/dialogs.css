@@ -103,7 +103,7 @@ button {
  * the default button OK 312,262 81 x 31 (with its frame).
  * Positions below are NetPositive's, relative to the panel's top (y 30). */
 #prefs-tabbox  { margin: 0; }
-#prefs-tabs    { margin: 10px 0 0 5px; }
+#prefs-tabs    { margin: 10px 0 0 7px; }
 #prefs-tabs > tab { padding-left: 6px; padding-right: 6px; }
 #prefs-panels  { margin: 0; padding: 0; }
 #prefs-panels > vbox { padding: 0; }
@@ -123,7 +123,7 @@ button {
 .pn-line            { margin: 6px 0 0 14px; }
 .pn-line > label    { margin: 0 4px 0 0; }
 .pn-short           { width: 82px; margin: 0; }
-.pn-check, .pn-line + checkbox, #pane-security > checkbox { margin-left: 14px; }
+.pn-check, .pn-line + checkbox, #pane-security > checkbox { margin-left: 16px; }
 separator.groove    { margin: 10px 10px 8px; }
 
 /* General: fields 173-386 at 12, 37, 62; pop-ups at 89, 116; the line at
@@ -138,9 +138,9 @@ separator.groove    { margin: 10px 10px 8px; }
 .pn-fonts            { margin: -2px 0 0 6px; }
 .pn-font-labels      { width: 87px; }
 .pn-fonts label      { text-align: right; margin: 0 4px 0 0; }
-.pn-fontname         { width: 80px; margin: 0; }
-.pn-size             { width: 44px; margin: 0; }
-.pn-gap              { margin-left: 10px !important; }
+.pn-fontname         { width: 76px; margin: 0; }
+.pn-size             { width: 52px; margin: 0; }
+.pn-gap              { margin-left: 6px !important; }
 #p-encoding          { width: 90px; }
 #display-sep         { margin-top: 2px; }
 #display-checks      { margin: 0 0 0 16px; }
@@ -155,14 +155,17 @@ separator.groove    { margin: 10px 10px 8px; }
                       border: 1px solid ThreeDShadow; }
 #proxy-group > caption { font-weight: normal; }
 #proxy-group > grid { margin: -8px 0 5px; }
-.pn-proxy-labels    { width: 46px; }
+.pn-proxy-labels    { width: 39px; }
 #proxy-group label  { text-align: right; margin: 0 4px 0 0; }
 .pn-port            { width: 50px; }
+#p-http, #p-ftp     { width: 214px; }
 #proxy-group textbox { margin: 3px 0; }
 #connections-line   { margin-top: 11px; }
 
 /* Cache: fields 100-386 at 22 and 75, pop-up at 48, Clear now 100,92 73 x 22 */
 #p-clearcache       { width: 73px; height: 23px; }
+#pane-cache > .pn-form { margin-left: 1px; }
 
 /* Security: pop-up at x 202, y 23; check boxes at 44 and 64 */
 #pane-security > checkbox { margin-top: 1px; margin-bottom: 1px; }
+#p-entersecure      { margin-top: -3px !important; }
