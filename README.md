@@ -9,8 +9,7 @@ PowerNet is an independent community project. It isn't affiliated with Be, Inc.,
 successors, or any other browser project.
 
 **Status:** early work. The browser window matches NetPositive's at the pixel level
-(menu bar, tool bar, scroll bars, status strip); the other windows and the standalone
-package are in progress.
+(menu bar, tool bar, scroll bars, status strip); the other windows are in progress.
 
 ## Faithful to NetPositive
 
@@ -33,6 +32,27 @@ Cursor, free fonts of the same designs (GUST Font License).
 Where faithfulness and the Haiku Human Interface Guidelines disagree, PowerNet keeps
 NetPositive's way: menu items are in title case ("Open Location…", "Select All") as
 NetPositive has them, where the guidelines ask for sentence case.
+
+## Building
+
+PowerNet is a UXP application of its own (`--enable-application=powernet`): a
+`powernet` binary on UXP's toolkit, with no other browser's front-end. UXP comes in as the
+`platform` submodule, [idumych/uxp-haiku](https://github.com/idumych/uxp-haiku) branch
+`haiku-all`. On Haiku R1/beta6 x86_64, with the `_devel` packages listed in
+`haiku-app.env` (`HPKG_BUILD_DEPS`) installed:
+
+    git submodule update --init
+    export MOZCONFIG=$PWD/mozconfig-haiku     # or a copy with your MOZ_OBJDIR
+    ./mach build
+    make -C ../obj package MOZ_DISABLE_PRECOMPILED_STARTUPCACHE=1
+    packaging/haiku/build-hpkg.sh ../obj dist
+
+which gives `dist/powernet-0.1.0-1-x86_64.hpkg`. It installs PowerNet in `apps/PowerNet`,
+the `powernet` command, a Deskbar entry, and the TeX Gyre fonts as system fonts
+(`data/fonts/otfonts/PowerNet`), so web pages can use them as well as the browser window.
+
+The application's build files are in `powernet/` next to the chrome: `powernet/jar.mn`
+packages `powernet/chrome` from where it is, so the `-app` way below keeps working.
 
 ## Running it during development
 
