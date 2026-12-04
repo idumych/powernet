@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<!-- Preferences: NetPositive's window (BeOS 5: content 401 x 301). Five tabs
+     (General, Display, Connections, Cache, Security), tabs at y 10, the tab
+     panel down to 255, then Cancel and the default button OK at the bottom
+     right. Each pane has NetPositive's controls in its order and wording; the
+     few that UXP can't honour are kept and turned off (preferences.js lists
+     them). Controls are Haiku's own. -->
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://powernet/skin/dialogs.css" type="text/css"?>
+<window id="pn-prefs-window"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        windowtype="powernet:preferences"
+        title="Preferences"
+        width="401" height="301"
+        persist="screenX screenY"
+        onload="Prefs.init();">
+  <script type="application/javascript" src="chrome://powernet/content/dialogs.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/preferences.js"/>
+
+  <keyset>
+    <key keycode="VK_ESCAPE" oncommand="window.close();"/>
+    <key key="W" modifiers="accel" oncommand="window.close();"/>
+  </keyset>
+
+  <tabbox id="prefs-tabbox" flex="1">
+    <tabs id="prefs-tabs">
+      <tab id="tab-general" label="General"/>
+      <tab id="tab-display" label="Display"/>
+      <tab id="tab-connections" label="Connections"/>
+      <tab id="tab-cache" label="Cache"/>
+      <tab id="tab-security" label="Security"/>
+    </tabs>
+    <tabpanels id="prefs-panels" flex="1">
+
+      <!-- General -->
+      <vbox id="pane-general">
+        <grid class="pn-form">
+          <columns><column class="pn-labels"/><column flex="1"/></columns>
+          <rows>
+            <row align="center">
+              <label value="Home page:" control="p-home"/>
+              <textbox id="p-home"/>
+            </row>
+            <row align="center">
+              <label value="Search page:" control="p-search"/>
+              <textbox id="p-search"/>
+            </row>
+            <row align="center">
+              <label value="Download directory:" control="p-dldir"/>
+              <textbox id="p-dldir"/>
+            </row>
+            <row align="center">
+              <label value="New windows:" control="p-newwin"/>
+              <hbox><menulist id="p-newwin">
+                <menupopup>
+                  <menuitem label="Clone current window" value="0"/>
+                  <menuitem label="Open home page" value="1"/>
+                  <menuitem label="Open blank page" value="2"/>
+                </menupopup>
+              </menulist></hbox>
+            </row>
+            <row align="center">
+              <label value="When a new cookie is received:" control="p-cookie"/>
+              <hbox><menulist id="p-cookie">
+                <menupopup>
+                  <menuitem label="Accept" value="accept"/>
+                  <menuitem label="Reject" value="reject"/>
+                  <menuitem label="Ask" value="ask"/>
+                </menupopup>
+              </menulist></hbox>
+            </row>
+          </rows>
+        </grid>
+        <separator id="general-sep" class="groove"/>
+        <checkbox id="p-autolaunch" class="pn-check"
+                  label="Automatically launch files after they have finished downloading."/>
+        <hbox align="center" class="pn-line">
+          <label value="Number of days to keep links in the Go menu:" control="p-godays"/>
+          <textbox id="p-godays" class="pn-short"/>
+        </hbox>
+      </vbox>
+
+      <!-- Display -->
+      <vbox id="pane-display">
+        <hbox align="center" class="pn-line">
+          <label value="For the encoding:" control="p-encoding"/>
+          <menulist id="p-encoding" oncommand="Prefs.showFonts();">
+            <menupopup/>
+          </menulist>
+        </hbox>
+        <grid class="pn-fonts">
+          <columns><column class="pn-font-labels"/><column/><column/><column/><column/><column/></columns>
+          <rows>
+            <row align="center">
+              <label value="Proportional font:" control="p-propfont"/>
+              <menulist id="p-propfont" class="pn-fontname" sizetopopup="none"><menupopup/></menulist>
+              <label value="Size:" class="pn-gap" control="p-propsize"/>
+              <menulist id="p-propsize" class="pn-size"><menupopup/></menulist>
+              <label value="Min. size:" class="pn-gap" control="p-minsize"/>
+              <menulist id="p-minsize" class="pn-size"><menupopup/></menulist>
+            </row>
+            <row align="center">
+              <label value="Fixed font:" control="p-fixedfont"/>
+              <menulist id="p-fixedfont" class="pn-fontname" sizetopopup="none"><menupopup/></menulist>
+              <label value="Size:" class="pn-gap" control="p-fixedsize"/>
+              <menulist id="p-fixedsize" class="pn-size"><menupopup/></menulist>
+              <label value="Min. size:" class="pn-gap" control="p-fixedmin"/>
+              <menulist id="p-fixedmin" class="pn-size"><menupopup/></menulist>
+            </row>
+          </rows>
+        </grid>
+        <separator id="display-sep" class="groove"/>
+        <hbox id="display-checks">
+          <vbox id="display-left">
+            <checkbox id="p-images" label="Show images"/>
+            <checkbox id="p-bgimages" label="Show background images"/>
+            <checkbox id="p-animations" label="Show animations"/>
+            <checkbox id="p-underline" label="Underline Links"/>
+            <checkbox id="p-haiku" label="Haiku error messages"/>
+          </vbox>
+          <separator id="display-divider" orient="vertical" class="groove"/>
+          <vbox id="display-right">
+            <checkbox id="p-docfonts" label="Use fonts"/>
+            <checkbox id="p-bgcolors" label="Use background colors" oncommand="Prefs.linkColors(this);"/>
+            <checkbox id="p-fgcolors" label="Use foreground colors" oncommand="Prefs.linkColors(this);"/>
+            <checkbox id="p-sounds" label="Play sounds"/>
+            <checkbox id="p-flicker" label="Flicker-free drawing"/>
+          </vbox>
+        </hbox>
+      </vbox>
+
+      <!-- Connections -->
+      <vbox id="pane-connections">
+        <groupbox id="proxy-group">
+          <caption><checkbox id="p-proxy" label="Enable proxies" oncommand="Prefs.updateProxies();"/></caption>
+          <grid>
+            <columns><column class="pn-proxy-labels"/><column flex="1"/><column/><column/></columns>
+            <rows>
+              <row align="center">
+                <label value="HTTP:" class="pn-proxy" control="p-http"/>
+                <textbox id="p-http" class="pn-proxy"/>
+                <label value="Port:" class="pn-proxy pn-gap" control="p-httpport"/>
+                <textbox id="p-httpport" class="pn-proxy pn-port"/>
+              </row>
+              <row align="center">
+                <label value="FTP:" class="pn-proxy" control="p-ftp"/>
+                <textbox id="p-ftp" class="pn-proxy"/>
+                <label value="Port:" class="pn-proxy pn-gap" control="p-ftpport"/>
+                <textbox id="p-ftpport" class="pn-proxy pn-port"/>
+              </row>
+            </rows>
+          </grid>
+        </groupbox>
+        <hbox align="center" class="pn-line" id="connections-line">
+          <label value="Maximum number of simultaneous connections:" control="p-maxconn"/>
+          <textbox id="p-maxconn" class="pn-short"/>
+        </hbox>
+      </vbox>
+
+      <!-- Cache -->
+      <vbox id="pane-cache">
+        <grid class="pn-form">
+          <columns><column class="pn-cache-labels"/><column flex="1"/></columns>
+          <rows>
+            <row align="center">
+              <label value="Cache location:" control="p-cachedir"/>
+              <textbox id="p-cachedir"/>
+            </row>
+            <row align="center">
+              <label value="Refresh cache:" control="p-refresh"/>
+              <hbox><menulist id="p-refresh">
+                <menupopup>
+                  <menuitem label="Every time" value="1"/>
+                  <menuitem label="Once per session" value="0"/>
+                  <menuitem label="Once per day" value="3"/>
+                  <menuitem label="Never" value="2"/>
+                </menupopup>
+              </menulist></hbox>
+            </row>
+            <row align="center">
+              <label value="Cache size (MB):" control="p-cachesize"/>
+              <textbox id="p-cachesize"/>
+            </row>
+            <row align="center">
+              <spacer/>
+              <hbox><button id="p-clearcache" label="Clear now" oncommand="Prefs.clearCache();"/></hbox>
+            </row>
+          </rows>
+        </grid>
+      </vbox>
+
+      <!-- Security -->
+      <vbox id="pane-security">
+        <hbox align="center" class="pn-line">
+          <label value="Warn when sending an unsecure form:" control="p-insecureform"/>
+          <menulist id="p-insecureform">
+            <menupopup>
+              <menuitem label="Always" value="always"/>
+              <menuitem label="Never" value="never"/>
+            </menupopup>
+          </menulist>
+        </hbox>
+        <checkbox id="p-entersecure" label="Warn when entering secure site"/>
+        <checkbox id="p-leavesecure" label="Warn when leaving secure site"/>
+      </vbox>
+    </tabpanels>
+  </tabbox>
+
+  <hbox id="prefs-buttons" pack="end" align="center">
+    <button id="prefs-cancel" label="Cancel" oncommand="window.close();"/>
+    <button id="prefs-ok" label="OK" default="true" oncommand="Prefs.save(); window.close();"/>
+  </hbox>
+</window>
