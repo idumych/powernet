@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!-- About PowerNet: NetPositive's About window (BeOS 5: content 526 x 316, a
+     page with no scroll bars). The page is about.html. -->
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://powernet/skin/dialogs.css" type="text/css"?>
+<window id="pn-about-window"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        windowtype="powernet:about"
+        title="About PowerNet"
+        width="526" height="316"
+        onload="About.init();">
+  <script type="application/javascript" src="chrome://powernet/content/dialogs.js"/>
+  <script type="application/javascript"><![CDATA[
+    var About = {
+      init() {
+        let page = document.getElementById("about-page");
+        page.addEventListener("load", () => {
+          let doc = page.contentDocument;
+          doc.getElementById("version").textContent = Services.appinfo.version;
+          doc.getElementById("engine").textContent = Services.appinfo.platformVersion;
+          // links open in a browser window, as NetPositive's do
+          doc.addEventListener("click", event => {
+            let a = event.target.closest("a[href]");
+            if (!a)
+              return;
+            event.preventDefault();
+            let w = PNDialog.browserWindow();
+            if (w)
+              w.PN.newWindowWith(a.href);
+          });
+        }, true);
+      },
+    };
+  ]]></script>
+
+  <keyset>
+    <key keycode="VK_ESCAPE" oncommand="window.close();"/>
+    <key key="W" modifiers="accel" oncommand="window.close();"/>
+  </keyset>
+
+  <iframe id="about-page" flex="1" src="chrome://powernet/content/about.html"/>
+</window>

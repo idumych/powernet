@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- About PowerNet: NetPositive's About page layout (BeOS 5, measured in a
+     526 x 316 window): the name and version centred, cap top at 29, in 24 px
+     bold serif; the program's icon (32 x 32) centred at 66; the credits in
+     12 px serif, 16 px apart, from 101; a link at 179; and a small print block
+     at the bottom left from 250. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>About PowerNet</title>
+<style>
+  @font-face {
+    font-family: "TeX Gyre Termes";
+    src: url("chrome://powernet/skin/fonts/texgyretermes-regular.otf");
+  }
+  @font-face {
+    font-family: "TeX Gyre Termes";
+    font-weight: bold;
+    src: url("chrome://powernet/skin/fonts/texgyretermes-bold.otf");
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: white;
+    color: black;
+    font: 12px/16px "Dutch801 Rm BT", "TeX Gyre Termes", serif;
+  }
+  #top { text-align: center; }
+  h1 {
+    margin: 0;
+    padding-top: 22px;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: bold;
+  }
+  #icon {
+    display: block;
+    margin: 14px auto 0;
+    width: 32px;
+    height: 32px;
+  }
+  #credits { margin: 2px 0 0; }
+  #links { margin: 16px 0 0; }
+  a { color: blue; }
+  #small {
+    position: absolute;
+    left: 13px;
+    top: 248px;
+    right: 13px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>PowerNet <span id="version"></span></h1>
+  <img id="icon" src="chrome://powernet/skin/powernet-32.png" alt="">
+  <p id="credits">Written by:<br>
+    the PowerNet contributors,<br>
+    in the spirit of NetPositive<br>
+    and of everyone who made BeOS.</p>
+  <p id="links"><a href="about:plugins">Installed plug-ins</a></p>
+</div>
+<div id="small">
+  Runs on UXP, the Unified XUL Platform (engine <span id="engine"></span>), with Haiku's engine work from uxp-haiku.<br>
+  <b>Mozilla Public License 2.0</b>; fonts: TeX Gyre (GUST Font License).<br>
+  PowerNet is not affiliated with Be, Inc. or its successors.
+</div>
+</body>
+</html>

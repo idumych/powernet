@@ -4,7 +4,7 @@
 Each button is a full 39x28 slot image with its icon at the same offset as
 NetPositive's (measured on BeOS 5), so layout code can't shift it. Icon sizes
 match NetPositive's: arrows 15x13, stop 12x12, reload 19x15, home 11x18,
-downloads 15x15, the page's proxy icon 16x16.
+downloads 15x15, the page's proxy icon 16x16, and PowerNet's own\n32x32 icon for the About window.
 
 Usage: draw-icons.py OUTDIR [--preview FILE]
 """
@@ -127,6 +127,24 @@ def proxy():
     return im
 
 
+def app_icon():
+    """PowerNet's own 32 x 32 icon (the About window): a globe on a yellow pad,
+    struck by a red lightning bolt, light from the top left as BeOS icons have it."""
+    im = Image.new("RGBA", (32, 32), T)
+    d = ImageDraw.Draw(im)
+    d.polygon([(1, 24), (15, 18), (31, 24), (17, 31)], fill=rgb((255, 230, 0)), outline=rgb((90, 80, 0)))
+    d.line((4, 24, 16, 29), fill=rgb((255, 255, 160)))
+    d.ellipse((4, 1, 27, 24), fill=rgb((40, 200, 255)), outline=rgb(0))
+    d.polygon([(8, 5), (15, 3), (17, 8), (13, 12), (9, 10)], fill=rgb((0, 160, 40)), outline=rgb((0, 90, 20)))
+    d.polygon([(18, 12), (24, 10), (24, 16), (20, 21)], fill=rgb((0, 160, 40)), outline=rgb((0, 90, 20)))
+    d.arc((4, 1, 27, 24), 200, 290, fill=rgb((180, 240, 255)))
+    d.arc((5, 2, 26, 23), 205, 285, fill=rgb((180, 240, 255)))
+    bolt = [(21, 0), (11, 13), (16, 14), (9, 27), (23, 11), (17, 10), (24, 0)]
+    d.polygon(bolt, fill=rgb((230, 20, 20)), outline=rgb((100, 0, 0)))
+    d.line((20, 2, 14, 10), fill=rgb((255, 150, 150)))
+    return im
+
+
 def scroll_button(direction, line_above):
     """BeOS 5 scroll bar arrow button, 13 x 15: a 14-row bevelled button plus the
     1-row separator (above it for the lower pair, below it for the upper pair)."""
@@ -200,6 +218,7 @@ def main():
     for name, im in icons.items():
         im.save(f"{out}/{name}.png")
     proxy().save(f"{out}/proxy.png")
+    app_icon().save(f"{out}/powernet-32.png")
     scroll_button("up", False).save(f"{out}/sb-up-top.png")
     scroll_button("down", False).save(f"{out}/sb-down-top.png")
     scroll_button("up", True).save(f"{out}/sb-up-bottom.png")
