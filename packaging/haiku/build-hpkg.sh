@@ -38,6 +38,7 @@ ln -s ../apps/PowerNet/powernet "$stage/bin/powernet"
 cp "$top/LICENSE" "$stage/apps/PowerNet/LICENSE"
 cp "$fonts/GUST-FONT-LICENSE.txt" "$stage/apps/PowerNet/GUST-FONT-LICENSE.txt"
 cp "$fonts/GUST-FONT-LICENSE.txt" "$stage/data/licenses/GUST Font License"
+cp "$top/powernet/shields/PROVENANCE" "$stage/apps/PowerNet/SHIELDS-PROVENANCE.txt"
 
 # The fonts, for web pages too.
 cp "$fonts"/*.otf "$fonts/GUST-FONT-LICENSE.txt" "$stage/data/fonts/otfonts/PowerNet/"
