@@ -11,6 +11,20 @@ successors, or any other browser project.
 **Status:** early work (0.1.0). The browser window, its Find, Open Location, Downloads,
 Preferences and About windows, bookmarks, Shields and the Haiku package work.
 
+## Screenshots
+
+![PowerNet on Haiku R1/beta6](docs/screenshots/haiku-window.png)
+
+PowerNet 0.1.0 on Haiku R1/beta6: NetPositive's layout with Haiku's controls.
+
+![The Shields panel](docs/screenshots/haiku-shields.png)
+
+Shields on a test page: three trackers blocked, listed in its panel.
+
+![Preferences](docs/screenshots/haiku-preferences.png)
+
+Preferences, with NetPositive's five panes.
+
 ## NetPositive's layout, Haiku's controls
 
 PowerNet keeps NetPositive's layout, measured on NetPositive running on BeOS 5 at
