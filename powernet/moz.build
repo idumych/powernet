@@ -12,4 +12,11 @@ DIRS += ['app']
 
 JAR_MANIFESTS += ['jar.mn']
 
+# Downloads saved without a question (the -app package registers it from
+# chrome.manifest).
+EXTRA_COMPONENTS += [
+    'components/pnDownloads.js',
+    'components/pnDownloads.manifest',
+]
+
 JS_PREFERENCE_FILES += ['defaults/preferences/powernet.js']
