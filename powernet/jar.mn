@@ -1,0 +1,11 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# The same chrome:// URLs as chrome.manifest gives the -app package.
+# Wildcards: a file added to chrome/ needs only a reconfigure.
+powernet.jar:
+% content powernet %content/powernet/
+% skin powernet classic/1.0 %skin/classic/powernet/
+  content/powernet/* (chrome/content/*)
+  skin/classic/powernet/** (chrome/skin/**)

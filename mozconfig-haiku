@@ -1,0 +1,12 @@
+# PowerNet for Haiku/Renku x86_64: native toolkit (cairo-haiku), system libraries.
+# Copy it and override MOZ_OBJDIR and MOZ_MAKE_FLAGS as needed.
+
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../obj
+mk_add_options MOZ_MAKE_FLAGS=-j6
+mk_add_options AUTOCLOBBER=1
+
+export PYTHON3=/boot/system/bin/python3.12
+export CC=gcc
+export CXX=g++
+
+. "$topsrcdir/packaging/haiku/mozconfig-common"
