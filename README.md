@@ -25,6 +25,22 @@ Shields on a test page: three trackers blocked, listed in its panel.
 
 Preferences, with NetPositive's five panes.
 
+![Find](docs/screenshots/haiku-find.png)
+
+Find (Alt+F) highlights a match on the page; Find Again (Alt+G) goes on to the next.
+
+![A bookmark with a long Japanese title](docs/screenshots/haiku-bookmark.png)
+
+Add to Bookmarks (Alt+B) on a page with a long Japanese title: the bookmark is a Tracker file.
+
+![Downloads](docs/screenshots/haiku-downloads.png)
+
+A download is saved straight to the Downloads folder, and the Downloads window shows it.
+
+![PowerNet on Renku OS arm64](docs/screenshots/renku-arm64.png)
+
+PowerNet on Renku OS arm64 (in QEMU), started from Terminal with an address.
+
 ## NetPositive's layout, Haiku's controls
 
 PowerNet keeps NetPositive's layout, measured on NetPositive running on BeOS 5 at
