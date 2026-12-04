@@ -1,0 +1,75 @@
+/* PowerNet: page scroll bars as BeOS 5 draws them (registered as an agent sheet,
+ * so it reaches every page). Measured on NetPositive, BeOS 5:
+ *   14 px wide: a 1 px 152 line on the left, then 13 px
+ *   arrows at both ends; each button 14 rows plus a 1 px 152 separator
+ *   thumb: white top/left, 189 right/bottom, three 5x5 grips, a 99 line under it
+ *   track: 206 with a 2 px 189 left edge
+ */
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+scrollbar {
+  -moz-appearance: none !important;
+  background-color: rgb(206, 206, 206) !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+scrollbar[orient="vertical"] {
+  min-width: 14px !important;
+  max-width: 14px !important;
+  border-left: 1px solid rgb(152, 152, 152) !important;
+}
+scrollbar[orient="horizontal"] {
+  min-height: 14px !important;
+  max-height: 14px !important;
+  border-top: 1px solid rgb(152, 152, 152) !important;
+}
+
+/* both pairs of arrows, as BeOS 5 has them */
+scrollbarbutton {
+  -moz-appearance: none !important;
+  display: -moz-box !important;
+  visibility: visible !important;
+  min-width: 13px !important;
+  min-height: 15px !important;
+  max-height: 15px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent no-repeat 0 0 !important;
+}
+scrollbarbutton > .scrollbarbutton-icon,
+scrollbarbutton > image { display: none !important; }
+scrollbar[orient="vertical"] > scrollbarbutton[sbattr="scrollbar-up-top"]     { background-image: url("chrome://powernet/skin/sb-up-top.png") !important; }
+scrollbar[orient="vertical"] > scrollbarbutton[sbattr="scrollbar-down-top"]   { background-image: url("chrome://powernet/skin/sb-down-top.png") !important; }
+scrollbar[orient="vertical"] > scrollbarbutton[sbattr="scrollbar-up-bottom"]  { background-image: url("chrome://powernet/skin/sb-up-bottom.png") !important; }
+scrollbar[orient="vertical"] > scrollbarbutton[sbattr="scrollbar-down-bottom"]{ background-image: url("chrome://powernet/skin/sb-down-bottom.png") !important; }
+scrollbar[orient="horizontal"] > scrollbarbutton {
+  min-width: 15px !important;
+  max-width: 15px !important;
+  min-height: 13px !important;
+}
+
+slider {
+  -moz-appearance: none !important;
+  background-color: rgb(206, 206, 206) !important;
+  border: none !important;
+}
+scrollbar[orient="vertical"] slider { box-shadow: inset 2px 0 0 rgb(189, 189, 189) !important; }
+scrollbar[orient="horizontal"] slider { box-shadow: inset 0 2px 0 rgb(189, 189, 189) !important; }
+
+thumb {
+  -moz-appearance: none !important;
+  background: rgb(216, 216, 216) url("chrome://powernet/skin/sb-grip.png") no-repeat center !important;
+  border: 1px solid !important;
+  border-color: rgb(255, 255, 255) rgb(189, 189, 189) rgb(189, 189, 189) rgb(255, 255, 255) !important;
+  box-shadow: 0 1px 0 rgb(99, 99, 99) !important;
+  min-height: 21px !important;
+  min-width: 21px !important;
+}
+scrollbar[orient="horizontal"] thumb { box-shadow: 1px 0 0 rgb(99, 99, 99) !important; }
+
+scrollcorner {
+  -moz-appearance: none !important;
+  background-color: rgb(216, 216, 216) !important;
+}

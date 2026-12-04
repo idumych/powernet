@@ -1,0 +1,155 @@
+<?xml version="1.0"?>
+<!-- PowerNet's browser window: NetPositive's layout (BeOS R5.0.3), drawn by
+     powernet.css, never by the system's control look. -->
+<?xml-stylesheet href="chrome://powernet/skin/powernet.css" type="text/css"?>
+<window id="pn-window"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        windowtype="powernet:browser"
+        title="PowerNet"
+        width="613" height="570" screenX="90" screenY="32"
+        persist="screenX screenY width height"
+        onload="PN.init();">
+
+  <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/powernet.js"/>
+
+  <commandset>
+    <command id="cmd_new"       oncommand="PN.newWindow();"/>
+    <command id="cmd_open"      oncommand="PN.openFile();"/>
+    <command id="cmd_saveas"    oncommand="PN.saveAs();"/>
+    <command id="cmd_print"     oncommand="PN.print();"/>
+    <command id="cmd_close"     oncommand="window.close();"/>
+    <command id="cmd_quit"      oncommand="PN.quit();"/>
+    <command id="cmd_back" disabled="true"      oncommand="PN.back();"/>
+    <command id="cmd_forward" disabled="true"   oncommand="PN.forward();"/>
+    <command id="cmd_home"      oncommand="PN.home();"/>
+    <command id="cmd_stop" disabled="true"      oncommand="PN.stop();"/>
+    <command id="cmd_reload"    oncommand="PN.reload();"/>
+    <command id="cmd_source"    oncommand="PN.viewSource();"/>
+    <command id="cmd_find"      oncommand="PN.find();"/>
+    <command id="cmd_addmark"   oncommand="PN.addBookmark();"/>
+    <command id="cmd_showmarks" oncommand="PN.showBookmarks();"/>
+    <command id="cmd_downloads" oncommand="PN.showDownloads();"/>
+    <command id="cmd_location"  oncommand="PN.openLocation();"/>
+    <command id="cmd_findagain" oncommand="PN.findAgain();"/>
+    <command id="cmd_search"    oncommand="PN.search();"/>
+    <command id="cmd_fullscreen" oncommand="window.fullScreen = !window.fullScreen;"/>
+    <command id="cmd_about"     oncommand="PN.about();"/>
+    <command id="cmd_prefs"     oncommand="PN.preferences();"/>
+    <command id="cmd_pagesetup" oncommand="PN.pageSetup();"/>
+  </commandset>
+
+  <!-- Alt is the command key on Haiku: "accel" maps to it there. -->
+  <keyset>
+    <key key="N" modifiers="accel" command="cmd_new"/>
+    <key key="L" modifiers="accel" command="cmd_location"/>
+    <key key="O" modifiers="accel" command="cmd_open"/>
+    <key key="S" modifiers="accel" command="cmd_saveas"/>
+    <key key="W" modifiers="accel" command="cmd_close"/>
+    <key key="P" modifiers="accel,shift" command="cmd_pagesetup"/>
+    <key key="P" modifiers="accel" command="cmd_print"/>
+    <key key="Q" modifiers="accel" command="cmd_quit"/>
+    <key key="F" modifiers="accel" command="cmd_find"/>
+    <key key="G" modifiers="accel" command="cmd_findagain"/>
+    <key key="H" modifiers="accel" command="cmd_home"/>
+    <key key="S" modifiers="accel,shift" command="cmd_search"/>
+    <key key="B" modifiers="accel" command="cmd_addmark"/>
+    <key key="D" modifiers="accel,shift" command="cmd_downloads"/>
+    <key key="H" modifiers="accel,shift" command="cmd_source"/>
+    <key key="R" modifiers="accel" command="cmd_reload"/>
+    <key keycode="VK_LEFT"  modifiers="accel" command="cmd_back"/>
+    <key keycode="VK_RIGHT" modifiers="accel" command="cmd_forward"/>
+    <key keycode="VK_ESCAPE" command="cmd_stop"/>
+  </keyset>
+
+  <!-- Menus as NetPositive has them (BeOS 5): names, order, triggers, shortcuts. -->
+  <menubar id="pn-menubar">
+    <menu label="File" accesskey="F">
+      <menupopup>
+        <menuitem label="New" accesskey="N" acceltext="N" command="cmd_new"/>
+        <menuitem label="Open Location…" accesskey="L" acceltext="L" command="cmd_location"/>
+        <menuitem label="Open File…" accesskey="F" acceltext="O" command="cmd_open"/>
+        <menuseparator/>
+        <menuitem label="Save As…" accesskey="A" acceltext="S" command="cmd_saveas"/>
+        <menuitem label="Close" accesskey="C" acceltext="W" command="cmd_close"/>
+        <menuseparator/>
+        <menuitem label="Page Setup…" accesskey="g" acceltext="P" shift="true" command="cmd_pagesetup"/>
+        <menuitem label="Print…" accesskey="P" acceltext="P" command="cmd_print"/>
+        <menuseparator/>
+        <menuitem label="About PowerNet" accesskey="b" command="cmd_about"/>
+        <menuseparator/>
+        <menuitem label="Quit" accesskey="Q" acceltext="Q" command="cmd_quit"/>
+      </menupopup>
+    </menu>
+    <menu label="Edit" accesskey="E">
+      <menupopup>
+        <menuitem label="Undo" accesskey="U" acceltext="Z" oncommand="goDoCommand('cmd_undo');"/>
+        <menuseparator/>
+        <menuitem label="Cut" accesskey="t" acceltext="X" oncommand="goDoCommand('cmd_cut');"/>
+        <menuitem label="Copy" accesskey="C" acceltext="C" oncommand="goDoCommand('cmd_copy');"/>
+        <menuitem label="Paste" accesskey="P" acceltext="V" oncommand="goDoCommand('cmd_paste');"/>
+        <menuitem label="Clear" accesskey="l" oncommand="goDoCommand('cmd_delete');"/>
+        <menuseparator/>
+        <menuitem label="Select All" accesskey="A" acceltext="A" oncommand="goDoCommand('cmd_selectAll');"/>
+        <menuseparator/>
+        <menuitem label="Find" accesskey="F" acceltext="F" command="cmd_find"/>
+        <menuitem label="Find Again" accesskey="d" acceltext="G" command="cmd_findagain"/>
+        <menuseparator/>
+        <menuitem label="Preferences…" accesskey="r" command="cmd_prefs"/>
+      </menupopup>
+    </menu>
+    <menu label="Go" accesskey="G">
+      <menupopup id="pn-go-popup" onpopupshowing="PN.fillGoMenu(this);">
+        <menuitem label="Back" accesskey="B" acceltext="←" command="cmd_back"/>
+        <menuitem label="Forward" accesskey="F" acceltext="→" command="cmd_forward"/>
+        <menuitem label="Home" accesskey="H" acceltext="H" command="cmd_home"/>
+        <menuitem label="Search" accesskey="S" acceltext="S" shift="true" command="cmd_search"/>
+        <menuseparator id="pn-go-history"/>
+      </menupopup>
+    </menu>
+    <menu label="Bookmarks" accesskey="B">
+      <menupopup>
+        <menuitem label="Add to Bookmarks" accesskey="B" acceltext="B" command="cmd_addmark"/>
+        <menuitem label="Show Bookmarks" accesskey="S" command="cmd_showmarks"/>
+        <menuseparator/>
+      </menupopup>
+    </menu>
+    <menu label="View" accesskey="V">
+      <menupopup>
+        <menuitem label="Full Screen" accesskey="F" command="cmd_fullscreen"/>
+        <menuseparator/>
+        <menuitem label="Download Window" accesskey="D" acceltext="D" shift="true" command="cmd_downloads"/>
+        <menuseparator/>
+        <menuitem label="Show HTML" accesskey="H" acceltext="H" shift="true" command="cmd_source"/>
+        <menuitem label="Reload Page" accesskey="R" acceltext="R" command="cmd_reload"/>
+        <menuitem label="Load Images" accesskey="I" acceltext="I" disabled="true"/>
+        <menuseparator/>
+        <menu label="Document Encoding" accesskey="E">
+          <menupopup id="pn-encoding-popup" onpopupshowing="PN.fillEncodingMenu(this);"/>
+        </menu>
+      </menupopup>
+    </menu>
+  </menubar>
+
+  <hbox id="pn-toolbar">
+    <image id="pn-proxy" tooltiptext="Drag to make a bookmark"/>
+    <html:input id="pn-url" type="text" spellcheck="false" flex="1"
+                onkeypress="PN.urlKey(event);"/>
+    <toolbarbutton id="pn-back"      class="pn-button" command="cmd_back"/>
+    <toolbarbutton id="pn-forward"   class="pn-button" command="cmd_forward"/>
+    <toolbarbutton id="pn-stop"      class="pn-button" command="cmd_stop"/>
+    <toolbarbutton id="pn-reload"    class="pn-button" command="cmd_reload"/>
+    <toolbarbutton id="pn-home"      class="pn-button" command="cmd_home"/>
+    <toolbarbutton id="pn-downloads" class="pn-button" command="cmd_downloads"/>
+  </hbox>
+
+  <browser id="pn-browser" type="content-primary" flex="1"
+           disablehistory="false" src="about:blank"/>
+
+  <hbox id="pn-statusbar">
+    <label id="pn-status" flex="1" crop="end" value=""/>
+    <box id="pn-progress" hidden="true"><box id="pn-progress-bar"/></box>
+    <resizer id="pn-resize" dir="bottomright"/>
+  </hbox>
+</window>
