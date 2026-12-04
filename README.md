@@ -82,6 +82,9 @@ which gives `dist/powernet-0.1.0-1-x86_64.hpkg`. It installs PowerNet in `apps/P
 the `powernet` command, a Deskbar entry, and the TeX Gyre fonts as system fonts
 (`data/fonts/otfonts/PowerNet`), so web pages can use them as well as the browser window.
 
+The Renku OS arm64 package (`powernet-0.1.0-1-arm64.hpkg`) is cross-built on an x86_64 Linux
+host: see [packaging/haiku/arm64/README.md](packaging/haiku/arm64/README.md).
+
 The application's build files are in `powernet/` next to the chrome: `powernet/jar.mn`
 packages `powernet/chrome` from where it is, so the `-app` way below keeps working.
 
