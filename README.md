@@ -90,8 +90,8 @@ Where NetPositive and the Haiku Human Interface Guidelines disagree, PowerNet ke
 NetPositive's way: menu items are in title case ("Open Location…", "Select All") as
 NetPositive has them, where the guidelines ask for sentence case.
 
-Known problem: on Renku OS arm64, HTTPS sites don't load yet (the arm64 package's bundled
-NSS fails the TLS handshake); plain HTTP works. The x86_64 package is not affected.
+The Renku OS arm64 package isn't released yet: in testing, HTTPS sites didn't load (its
+bundled NSS failed the TLS handshake). It's being fixed.
 
 ## Building
 
