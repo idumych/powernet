@@ -15,6 +15,28 @@ window {
   font: message-box;
 }
 
+/* Haiku builds use UXP's Linux toolkit theme, which draws XUL check boxes and
+   radio buttons with CSS borders and GIFs (and loses the check mark outside
+   its spacer box). Draw them with Haiku's control look, like HTML ones. */
+checkbox > .checkbox-check,
+checkbox > .checkbox-spacer-box > .checkbox-check {
+  -moz-appearance: checkbox;
+  border: none;
+  background: none;
+  min-width: 0;
+  min-height: 0;
+  width: 14px;
+  height: 14px;
+}
+radio > .radio-check,
+radio > .radio-spacer-box > .radio-check {
+  -moz-appearance: radio;
+  border: none;
+  background: none;
+  width: 14px;
+  height: 14px;
+}
+
 /* ---- tool bar: proxy icon, URL field, buttons ---- */
 #pn-toolbar {
   -moz-appearance: toolbar;
@@ -60,6 +82,39 @@ window {
 #pn-back[disabled="true"]    { list-style-image: url("chrome://powernet/skin/back-off.png"); }
 #pn-forward[disabled="true"] { list-style-image: url("chrome://powernet/skin/forward-off.png"); }
 #pn-stop[disabled="true"]    { list-style-image: url("chrome://powernet/skin/stop-off.png"); }
+
+/* ---- Shields: the button (count as a badge) and its panel ---- */
+#pn-shields                    { list-style-image: url("chrome://powernet/skin/shields.png"); }
+#pn-shields[state="off"],
+#pn-shields[state="disabled"],
+#pn-shields[state="none"]      { list-style-image: url("chrome://powernet/skin/shields-off.png"); }
+#pn-shields .toolbarbutton-badge {
+  margin: -5px -9px 0 0;
+  padding: 0 2px;
+  min-width: 10px;
+  border-radius: 2px;
+  background-color: rgb(232, 88, 44);
+  color: white;
+  font: message-box;
+  font-size: 9px;
+  font-weight: bold;
+  text-align: center;
+}
+#pn-shields .toolbarbutton-badge[value=""] { display: none; }
+/* a plain panel: Haiku's popup windows can't be transparent, so no arrow panel */
+#pn-shields-panel {
+  -moz-appearance: none;
+  background-color: -moz-Dialog;
+  color: -moz-DialogText;
+  border: 1px solid ThreeDShadow;
+}
+#pn-shields-box {
+  width: 22em;
+  padding: 8px;
+}
+#pn-shields-site { font-weight: bold; margin-bottom: 4px; }
+#pn-shields-status { margin: 4px 0; }
+#pn-shields-hosts > label { margin: 0 0 0 1em; }
 
 /* ---- page ---- */
 #pn-browser {

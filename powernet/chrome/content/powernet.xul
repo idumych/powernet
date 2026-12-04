@@ -14,6 +14,7 @@
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
   <script type="application/javascript" src="chrome://powernet/content/powernet.js"/>
   <script type="application/javascript" src="chrome://powernet/content/bookmarks.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/shields-ui.js"/>
 
   <commandset>
     <command id="cmd_new"       oncommand="PN.newWindow();"/>
@@ -148,7 +149,25 @@
     <toolbarbutton id="pn-reload"    class="pn-button" command="cmd_reload"/>
     <toolbarbutton id="pn-home"      class="pn-button" command="cmd_home"/>
     <toolbarbutton id="pn-downloads" class="pn-button" command="cmd_downloads"/>
+    <toolbarbutton id="pn-shields"   class="pn-button badged-button" badge=""
+                   oncommand="PNShields.openPanel();"/>
   </hbox>
+
+  <!-- Shields' panel: the site, its switch, what was blocked, the settings -->
+  <popupset>
+    <panel id="pn-shields-panel" noautofocus="true">
+      <vbox id="pn-shields-box">
+        <label id="pn-shields-site" crop="center"/>
+        <checkbox id="pn-shields-toggle" oncommand="PNShields.toggleSite();"/>
+        <description id="pn-shields-status"/>
+        <label id="pn-shields-count"/>
+        <vbox id="pn-shields-hosts"/>
+        <hbox pack="end">
+          <button id="pn-shields-settings" oncommand="PNShields.openSettings();"/>
+        </hbox>
+      </vbox>
+    </panel>
+  </popupset>
 
   <browser id="pn-browser" type="content-primary" flex="1"
            disablehistory="false" src="about:blank"/>

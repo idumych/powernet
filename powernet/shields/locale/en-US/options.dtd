@@ -1,0 +1,25 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Copyright 2026, Ian Dumych, idumych@gmail.com. -->
+
+<!ENTITY title "Shields">
+<!ENTITY enabled "Block ads and trackers">
+<!ENTITY enabled.note "Turn a single site on or off with the shield in the address bar.">
+<!ENTITY blockingOnly "Blocking only">
+<!ENTITY blockingOnly.note "Keep blocking ads and trackers, but leave pages alone otherwise: no hiding of page elements, no AMP or redirect skipping.">
+<!ENTITY cosmetic "Hide leftover ad boxes on pages">
+<!ENTITY deamp "Open the publisher's page instead of AMP versions">
+<!ENTITY debounce "Skip tracking redirects">
+<!ENTITY lists "Filter lists">
+<!ENTITY lists.note "Lists are downloaded from their publishers and checked for updates every few days.">
+<!ENTITY lists.name "List">
+<!ENTITY lists.updated "Updated">
+<!ENTITY lists.update "Update now">
+<!ENTITY lists.add "Subscribe">
+<!ENTITY lists.addPlaceholder "Address of a filter list (Adblock Plus syntax)">
+<!ENTITY custom "Your own rules">
+<!ENTITY custom.note "One rule per line, in Adblock Plus / uBlock Origin syntax. Lines starting with ! are comments.">
+<!ENTITY custom.save "Save and apply">
+<!ENTITY sites "Sites with Shields off">
+<!ENTITY sites.note "Everything loads on these sites.">

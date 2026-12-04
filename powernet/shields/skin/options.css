@@ -1,0 +1,55 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ * Copyright 2026, Ian Dumych, idumych@gmail.com. */
+
+body {
+  font: message-box;
+  max-width: 46em;
+  margin: 2em auto;
+  padding: 0 1em;
+}
+h1 img {
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  margin-inline-end: 0.4em;
+}
+section {
+  margin-bottom: 2em;
+}
+label {
+  display: block;
+  margin: 0.4em 0;
+}
+.sub {
+  margin-inline-start: 1.8em;
+}
+.note {
+  color: GrayText;
+  margin: 0.2em 0 0.6em;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th, td {
+  text-align: start;
+  padding: 0.25em 0.5em;
+  border-bottom: 1px solid ThreeDLightShadow;
+}
+#addList {
+  display: flex;
+}
+#addListUrl {
+  flex: 1;
+  margin-inline-end: 0.5em;
+}
+textarea {
+  width: 100%;
+  font-family: monospace;
+  box-sizing: border-box;
+}
+#sites li button {
+  margin-inline-start: 1em;
+}

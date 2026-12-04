@@ -9,7 +9,8 @@ var PN = {
   get url() { return document.getElementById("pn-url"); },
 
   init() {
-    this.placeWindow();
+    if (!window.opener)
+      this.placeWindow();
     this.hookStatus();
     // NetPositive always shows the vertical scroll bar
     let scrollable = this.browser.docShell.QueryInterface(Ci.nsIScrollable);
@@ -92,8 +93,7 @@ var PN = {
   reload()  { this.browser.reload(); },
 
   newWindow() {
-    window.open("chrome://powernet/content/powernet.xul", "_blank",
-                "chrome,all,dialog=no", this.homePage());
+    this.newWindowWith(this.homePage());
   },
 
   openFile() {
@@ -145,9 +145,13 @@ var PN = {
     this.newWindowWith("view-source:" + this.browser.currentURI.spec);
   },
 
+  // A new browser window showing url, 20 px down and right of this one.
+  // (openDialog, not open: only openDialog passes url on as window.arguments.)
   newWindowWith(url) {
-    window.open("chrome://powernet/content/powernet.xul", "_blank",
-                "chrome,all,dialog=no", url);
+    let w = window.openDialog("chrome://powernet/content/powernet.xul", "_blank",
+                              "chrome,all,dialog=no", url);
+    w.addEventListener("load", () => w.moveTo(window.screenX + 20, window.screenY + 20),
+                       { once: true });
   },
 
   quit() {

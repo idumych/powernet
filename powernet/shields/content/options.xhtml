@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Copyright 2026, Ian Dumych, idumych@gmail.com. -->
+<!DOCTYPE html [
+<!ENTITY % optionsDTD SYSTEM "chrome://shields/locale/options.dtd">
+%optionsDTD;
+]>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8"/>
+  <title>&title;</title>
+  <link rel="icon" href="chrome://shields/skin/shield-on.svg"/>
+  <link rel="stylesheet" href="chrome://shields/skin/options.css"/>
+  <script src="chrome://shields/content/options.js"/>
+</head>
+<body>
+  <h1><img src="chrome://shields/skin/icon.svg" alt=""/>&title;</h1>
+
+  <section>
+    <label><input type="checkbox" id="enabled"/> &enabled;</label>
+    <p class="note">&enabled.note;</p>
+    <label class="sub"><input type="checkbox" id="blockingOnly"/> &blockingOnly;</label>
+    <p class="note sub">&blockingOnly.note;</p>
+    <label class="sub"><input type="checkbox" id="cosmetic"/> &cosmetic;</label>
+    <label class="sub"><input type="checkbox" id="deamp"/> &deamp;</label>
+    <label class="sub"><input type="checkbox" id="debounce"/> &debounce;</label>
+    <p id="totals" class="note"></p>
+  </section>
+
+  <section>
+    <h2>&lists;</h2>
+    <p class="note">&lists.note;</p>
+    <table id="lists">
+      <thead><tr><th></th><th>&lists.name;</th><th>&lists.updated;</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p>
+      <button id="update">&lists.update;</button>
+      <span id="updateStatus" class="note"></span>
+    </p>
+    <form id="addList">
+      <input type="url" id="addListUrl" placeholder="&lists.addPlaceholder;" required="required"/>
+      <button type="submit">&lists.add;</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>&custom;</h2>
+    <p class="note">&custom.note;</p>
+    <textarea id="customRules" rows="10" spellcheck="false"></textarea>
+    <p><button id="saveRules">&custom.save;</button> <span id="rulesStatus" class="note"></span></p>
+  </section>
+
+  <section>
+    <h2>&sites;</h2>
+    <p class="note">&sites.note;</p>
+    <ul id="sites"></ul>
+  </section>
+</body>
+</html>

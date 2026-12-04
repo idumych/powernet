@@ -119,8 +119,41 @@ def proxy():
     return im
 
 
+def shield(palette):
+    """Shields' button: a shield, 13x15, shaded like the arrows (light from the top
+    left), with a light band down its left half as in Shields' own icon."""
+    k, hi, mid, lo = palette
+    w, h = 13, 15
+
+    def half_width(y):
+        # straight sides to row 7, then curving in to the point at the bottom
+        if y <= 7:
+            return 6
+        return max(0, int(round(6 * math.cos((y - 7) / (h - 7) * math.pi / 2))))
+
+    pts = set()
+    for y in range(h):
+        hw = half_width(y)
+        top_notch = 1 if y == 0 else 0          # rounded top corners
+        for x in range(6 - hw + top_notch, 6 + hw + 1 - top_notch):
+            pts.add((x, y))
+    im = Image.new("RGBA", (w, h), T)
+    px = im.load()
+    for x, y in pts:
+        edge = any((x + dx, y + dy) not in pts for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if edge:
+            c = k
+        elif x < 6:
+            c = hi if y < 6 else mid
+        else:
+            c = mid if y < 6 else lo
+        px[x, y] = rgb(c)
+    return im
+
+
 GREY = (82, 214, 181, 148)
 GREEN = ((0, 80, 0), (90, 255, 90), (0, 214, 0), (0, 150, 0))
+ORANGE = ((154, 52, 20), (255, 170, 130), (232, 88, 44), (190, 60, 25))
 
 
 def main():
@@ -135,9 +168,14 @@ def main():
         "reload": reload_icon(),
         "home": rocket(),
         "downloads": floppy(),
+        "shields": shield(ORANGE),
+        "shields-off": shield(GREY),
     }
     for name, im in icons.items():
         im.save(f"{out}/{name}.png")
+    # Shields' settings page heading: the same shield at twice the size
+    big = shield(ORANGE)
+    big.resize((big.width * 2, big.height * 2), Image.NEAREST).save(f"{out}/shields-large.png")
     proxy().save(f"{out}/proxy.png")
     if "--preview" in sys.argv:
         ims = [proxy()] + list(icons.values())
