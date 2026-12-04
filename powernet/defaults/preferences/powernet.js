@@ -15,3 +15,13 @@ pref("font.default.x-western", "serif");
 pref("font.size.variable.x-western", 12);
 pref("font.size.fixed.x-western", 12);
 pref("font.minimum-size.x-western", 0);
+// File > New: 0 clones the current window, 1 opens the home page, 2 a blank page
+pref("powernet.newwindow", 0);
+pref("powernet.searchpage", "");
+// Downloads: NetPositive saves without asking, into one folder, and can open
+// each file once it's in (Downloads > Auto Launch)
+pref("powernet.download.autolaunch", true);
+pref("browser.download.useDownloadDir", true);
+pref("browser.download.folderList", 2);
+pref("browser.download.dir", "/boot/home/Downloads");
+pref("powernet.debug.layout", false);

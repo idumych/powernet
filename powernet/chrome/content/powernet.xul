@@ -13,6 +13,7 @@
 
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
   <script type="application/javascript" src="chrome://powernet/content/powernet.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/windows.js"/>
 
   <commandset>
     <command id="cmd_new"       oncommand="PN.newWindow();"/>

@@ -1,0 +1,130 @@
+/* PowerNet's secondary windows: NetPositive's layouts with Haiku's own controls.
+ *
+ * Positions and sizes are NetPositive's, measured on BeOS 5 at 1024x768 (window
+ * content areas, px from the content's top left). Buttons, text fields, check
+ * boxes, pop-up menus, tabs, lists, scroll bars and menus keep the native look
+ * (Haiku's control look) and the system fonts; nothing here draws a control.
+ */
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+@namespace html url("http://www.w3.org/1999/xhtml");
+
+window {
+  background-color: -moz-Dialog;
+  color: -moz-DialogText;
+  font: message-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Buttons are sized as NetPositive's, its default frame included. */
+button {
+  margin: 0;
+  min-width: 0;
+}
+
+/* ---- Find: 201 x 80 ----
+ * field 10,10 181 x 21; "Find" (default) 118,39 73 x 31 */
+#find-text     { margin: 10px 10px 0; height: 21px; }
+#find-button   { margin: 8px 10px 0 0; width: 73px; height: 31px; }
+
+/* ---- Open Location: 281 x 81 ----
+ * two-line text view 7,7 267 x 37; "Open" (default) 187,49 87 x 31 */
+#location-text { margin: 7px 7px 0; height: 37px; }
+#location-open { margin: 5px 7px 0 0; width: 87px; height: 31px; }
+
+/* ---- Downloads: 315 x 201 ----
+ * menu bar 0-19; list 0,20 to 301,186 with the vertical scroll bar (always
+ * there) on its right, 14 wide; a 14 px horizontal scroll bar strip at the
+ * bottom with the resize knob under the vertical bar.
+ * Rows: 43 px; icon 32 x 32 at 5,6; name from x 45, baseline 15; the size or
+ * progress under it, baseline 28. */
+#dl-list {
+  margin: 0;
+}
+#dl-list [anonid="main-box"] {
+  overflow-y: scroll !important;   /* NetPositive always shows its scroll bar */
+}
+.dl-item {
+  min-height: 43px;
+  padding: 0;
+  -moz-box-align: start;
+}
+.dl-icon {
+  width: 32px;
+  height: 32px;
+  margin: 6px 8px 5px 5px;
+}
+.dl-text {
+  margin: 4px 0 0 0;
+}
+.dl-text > label {
+  margin: 0;
+  padding: 0;
+}
+#dl-strip {
+  margin: 0;
+}
+#dl-hscroll {
+  margin: 0;
+}
+#dl-resize {
+  margin: 0;
+}
+
+/* ---- Preferences: 401 x 301 ----
+ * tabs from 5,10; the tab panel 0,30 to 400,255; Cancel 231,266 73 x 23 and
+ * the default button OK 312,262 81 x 31 (with its frame).
+ * Positions below are NetPositive's, relative to the panel's top (y 30). */
+#prefs-tabbox  { margin: 0; }
+#prefs-tabs    { margin: 10px 0 0 5px; }
+#prefs-panels  { margin: 0; padding: 0; }
+#prefs-panels > vbox { padding: 0; }
+#prefs-buttons { margin: 0; padding: 0; height: 46px; }
+#prefs-cancel  { width: 73px; height: 23px; margin: 0 8px 0 0; }
+#prefs-ok      { width: 81px; height: 31px; margin: 0 8px 0 0; }
+
+.pn-form            { margin: 8px 14px 0 6px; }
+.pn-form row        { margin-bottom: 3px; }
+.pn-form label      { text-align: right; margin: 0 4px 0 0; }
+.pn-labels          { width: 163px; }   /* fields start at x 173 */
+.pn-cache-labels    { width: 94px; }    /* fields start at x 100 */
+.pn-form textbox    { margin: 0; }
+.pn-form menulist   { margin: 0; }
+.pn-line            { margin: 6px 0 0 14px; }
+.pn-line > label    { margin: 0 4px 0 0; }
+.pn-short           { width: 82px; margin: 0; }
+.pn-check, .pn-line + checkbox, #pane-security > checkbox { margin-left: 14px; }
+separator.groove    { margin: 10px 10px 8px; }
+
+/* General: fields 173-386 at 12, 37, 62; pop-ups at 89, 116; the line at
+ * 153; the check box at 170; the days field 234-316 at 193 */
+#general-sep        { margin-top: 12px; }
+
+/* Display: encoding pop-up at x 103, y 23; font rows at 48 and 73 (pop-ups
+ * at x 103, 250, 344); line at 92; check boxes from 106, 20 apart, in two
+ * columns at x 18 and 213 with a divider at x 201 */
+.pn-fonts            { margin: 3px 0 0 6px; }
+.pn-font-labels      { width: 93px; }
+.pn-fonts label      { text-align: right; margin: 0 4px 0 0; }
+.pn-fontname         { width: 92px; margin: 0; }
+.pn-size             { width: 30px; margin: 0; }
+.pn-gap              { margin-left: 20px !important; }
+#display-checks      { margin: 0 0 0 14px; }
+#display-checks checkbox { margin: 0 0 3px; }
+#display-left        { width: 180px; }
+#display-divider     { margin: 0 10px 0 2px; }
+
+/* Connections: the proxy group 16,21 to 385,102 (check box in its frame);
+ * HTTP and FTP rows at 47 and 77, host 67-280, port 322-371; the line at 122
+ * with its field at x 240-292 */
+#proxy-group        { margin: 10px 15px 0 16px; }
+.pn-proxy-labels    { width: 46px; }
+#proxy-group label  { text-align: right; margin: 0 4px 0 0; }
+.pn-port            { width: 50px; }
+#proxy-group textbox { margin: 3px 0; }
+#connections-line   { margin-top: 10px; }
+
+/* Cache: fields 100-386 at 22 and 75, pop-up at 48, Clear now 100,92 73 x 22 */
+#p-clearcache       { width: 73px; height: 23px; }
+
+/* Security: pop-up at x 202, y 23; check boxes at 44 and 64 */

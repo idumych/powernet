@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- Find: NetPositive's small floating window (BeOS 5: content 201 x 80, the text
+     field at 10,10 181 wide, the default button "Find" at 118,39 73 x 31 with
+     its default frame). Controls are Haiku's own. -->
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://powernet/skin/dialogs.css" type="text/css"?>
+<window id="pn-find-window"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        windowtype="powernet:find"
+        title="Find"
+        width="201" height="80"
+        persist="screenX screenY"
+        onload="Find.init();">
+  <script type="application/javascript" src="chrome://powernet/content/dialogs.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/find.js"/>
+
+  <keyset>
+    <key keycode="VK_RETURN" oncommand="Find.find();"/>
+    <key keycode="VK_ESCAPE" oncommand="window.close();"/>
+    <key key="W" modifiers="accel" oncommand="window.close();"/>
+    <key key="G" modifiers="accel" oncommand="Find.find();"/>
+  </keyset>
+
+  <textbox id="find-text" oninput="Find.update();"/>
+  <hbox pack="end">
+    <button id="find-button" label="Find" default="true" oncommand="Find.find();"/>
+  </hbox>
+</window>

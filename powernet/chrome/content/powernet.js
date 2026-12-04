@@ -92,7 +92,7 @@ var PN = {
 
   newWindow() {
     window.open("chrome://powernet/content/powernet.xul", "_blank",
-                "chrome,all,dialog=no", this.homePage());
+                "chrome,all,dialog=no", this.newWindowStart());
   },
 
   openFile() {
@@ -109,19 +109,9 @@ var PN = {
   saveAs()        { this.notYet("Save As"); },
   print()         { this.notYet("Print"); },
   pageSetup()     { this.notYet("Page Setup"); },
-  find()          { this.notYet("Find"); },
-  findAgain()     { this.notYet("Find Again"); },
   search()        { this.notYet("Search"); },
   addBookmark()   { this.notYet("Add to Bookmarks"); },
   showBookmarks() { this.notYet("Show Bookmarks"); },
-  showDownloads() { this.notYet("The Downloads window"); },
-  about()         { this.notYet("About PowerNet"); },
-  preferences()   { this.notYet("Preferences"); },
-
-  openLocation() {
-    this.url.focus();
-    this.url.select();
-  },
 
   fillEncodingMenu(popup) {
     if (popup.childNodes.length)

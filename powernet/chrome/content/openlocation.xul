@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- Open Location: NetPositive's (BeOS 5: content 281 x 81, a two-line text view
+     at 7,7 267 x 37, the default button "Open" at 187,49 87 x 31, off until
+     something is typed). Controls are Haiku's own. -->
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://powernet/skin/dialogs.css" type="text/css"?>
+<window id="pn-location-window"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        windowtype="powernet:location"
+        title="Open Location"
+        width="281" height="81"
+        persist="screenX screenY"
+        onload="OpenLoc.init();">
+  <script type="application/javascript" src="chrome://powernet/content/dialogs.js"/>
+  <script type="application/javascript"><![CDATA[
+    var OpenLoc = {
+      get text() { return document.getElementById("location-text"); },
+      init() { this.text.focus(); this.update(); },
+      update() {
+        document.getElementById("location-open").disabled = !this.text.value.trim();
+      },
+      key(event) {
+        if (event.keyCode == KeyEvent.DOM_VK_RETURN) {
+          event.preventDefault();
+          this.open();
+        }
+      },
+      open() {
+        let url = this.text.value.replace(/\s+/g, " ").trim();
+        let w = PNDialog.browserWindow();
+        if (!url)
+          return;
+        if (w)
+          w.PN.load(url);
+        else
+          window.open("chrome://powernet/content/powernet.xul", "_blank",
+                      "chrome,all,dialog=no", url);
+        window.close();
+      },
+    };
+  ]]></script>
+
+  <keyset>
+    <key keycode="VK_ESCAPE" oncommand="window.close();"/>
+    <key key="W" modifiers="accel" oncommand="window.close();"/>
+  </keyset>
+
+  <textbox id="location-text" multiline="true" rows="2" spellcheck="false"
+           oninput="OpenLoc.update();" onkeypress="OpenLoc.key(event);"/>
+  <hbox pack="end">
+    <button id="location-open" label="Open" default="true" oncommand="OpenLoc.open();"/>
+  </hbox>
+</window>
