@@ -7,9 +7,11 @@ powernet.jar:
 % content powernet %content/powernet/
 % skin powernet classic/1.0 %skin/classic/powernet/
 % resource powernet %modules/powernet/
+% locale powernet en-US %locale/en-US/powernet/
   content/powernet/ (chrome/content/*)
   skin/classic/powernet/ (chrome/skin/*)
   modules/powernet/ (modules/*)
+  locale/en-US/powernet/ (chrome/locale/*)
 
 # Shields (powernet/shields).
 shields.jar:
@@ -19,6 +21,8 @@ shields.jar:
 % resource shields %modules/shields/
 % override chrome://shields/skin/icon.svg chrome://powernet/skin/shields-large.png
 % override chrome://shields/skin/shield-on.svg chrome://powernet/skin/shields.png
+# Shields' settings page says where PowerNet's shield is (the tool bar, not an address bar)
+% override chrome://shields/locale/options.dtd chrome://powernet/locale/shields-options.dtd
   content/shields/ (shields/content/*)
   skin/classic/shields/ (shields/skin/*)
   locale/en-US/shields/ (shields/locale/en-US/*)
