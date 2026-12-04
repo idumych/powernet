@@ -13,6 +13,7 @@
 
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
   <script type="application/javascript" src="chrome://powernet/content/powernet.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/bookmarks.js"/>
 
   <commandset>
     <command id="cmd_new"       oncommand="PN.newWindow();"/>
@@ -114,7 +115,7 @@
       </menupopup>
     </menu>
     <menu label="Bookmarks" accesskey="B">
-      <menupopup>
+      <menupopup onpopupshowing="if (event.target == this) PN.fillBookmarksMenu(this);">
         <menuitem key="key_addmark" label="Add to Bookmarks" accesskey="B" command="cmd_addmark"/>
         <menuitem label="Show Bookmarks" accesskey="S" command="cmd_showmarks"/>
         <menuseparator/>
