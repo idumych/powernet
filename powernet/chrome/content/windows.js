@@ -89,3 +89,20 @@ Object.assign(PN, {
     }
   },
 });
+
+// For checking layouts against NetPositive's (tools/compare-windows.py): with
+// powernet.debug.open set to e.g. "find,about", the first browser window opens
+// those windows when it starts.
+window.addEventListener("load", () => {
+  let names = "";
+  try {
+    names = Services.prefs.getCharPref("powernet.debug.open");
+  } catch (e) {}
+  if (!names || PN.windowsOfType("powernet:browser").length > 1)
+    return;
+  setTimeout(() => {
+    for (let name of names.split(","))
+      if (["find", "openLocation", "showDownloads", "about", "preferences"].includes(name))
+        PN[name]();
+  }, 1500);
+});

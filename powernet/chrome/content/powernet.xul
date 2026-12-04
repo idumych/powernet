@@ -13,6 +13,8 @@
 
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
   <script type="application/javascript" src="chrome://powernet/content/powernet.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/bookmarks.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/shields-ui.js"/>
   <script type="application/javascript" src="chrome://powernet/content/windows.js"/>
 
   <commandset>
@@ -43,75 +45,80 @@
 
   <!-- Alt is the command key on Haiku: "accel" maps to it there. -->
   <keyset>
-    <key key="N" modifiers="accel" command="cmd_new"/>
-    <key key="L" modifiers="accel" command="cmd_location"/>
-    <key key="O" modifiers="accel" command="cmd_open"/>
-    <key key="S" modifiers="accel" command="cmd_saveas"/>
-    <key key="W" modifiers="accel" command="cmd_close"/>
-    <key key="P" modifiers="accel,shift" command="cmd_pagesetup"/>
-    <key key="P" modifiers="accel" command="cmd_print"/>
-    <key key="Q" modifiers="accel" command="cmd_quit"/>
-    <key key="F" modifiers="accel" command="cmd_find"/>
-    <key key="G" modifiers="accel" command="cmd_findagain"/>
-    <key key="H" modifiers="accel" command="cmd_home"/>
-    <key key="S" modifiers="accel,shift" command="cmd_search"/>
-    <key key="B" modifiers="accel" command="cmd_addmark"/>
-    <key key="D" modifiers="accel,shift" command="cmd_downloads"/>
-    <key key="H" modifiers="accel,shift" command="cmd_source"/>
-    <key key="R" modifiers="accel" command="cmd_reload"/>
-    <key keycode="VK_LEFT"  modifiers="accel" command="cmd_back"/>
-    <key keycode="VK_RIGHT" modifiers="accel" command="cmd_forward"/>
+    <key id="key_new" key="N" modifiers="accel" command="cmd_new"/>
+    <key id="key_location" key="L" modifiers="accel" command="cmd_location"/>
+    <key id="key_open" key="O" modifiers="accel" command="cmd_open"/>
+    <key id="key_saveas" key="S" modifiers="accel" command="cmd_saveas"/>
+    <key id="key_close" key="W" modifiers="accel" command="cmd_close"/>
+    <key id="key_pagesetup" key="P" modifiers="accel,shift" command="cmd_pagesetup"/>
+    <key id="key_print" key="P" modifiers="accel" command="cmd_print"/>
+    <key id="key_quit" key="Q" modifiers="accel" command="cmd_quit"/>
+    <key id="key_find" key="F" modifiers="accel" command="cmd_find"/>
+    <key id="key_findagain" key="G" modifiers="accel" command="cmd_findagain"/>
+    <key id="key_home" key="H" modifiers="accel" command="cmd_home"/>
+    <key id="key_search" key="S" modifiers="accel,shift" command="cmd_search"/>
+    <key id="key_addmark" key="B" modifiers="accel" command="cmd_addmark"/>
+    <key id="key_downloads" key="D" modifiers="accel,shift" command="cmd_downloads"/>
+    <key id="key_source" key="H" modifiers="accel,shift" command="cmd_source"/>
+    <key id="key_reload" key="R" modifiers="accel" command="cmd_reload"/>
+    <key id="key_back" keycode="VK_LEFT" modifiers="accel" command="cmd_back"/>
+    <key id="key_forward" keycode="VK_RIGHT" modifiers="accel" command="cmd_forward"/>
     <key keycode="VK_ESCAPE" command="cmd_stop"/>
+    <key id="key_undo" key="Z" modifiers="accel" oncommand="goDoCommand('cmd_undo');"/>
+    <key id="key_cut" key="X" modifiers="accel" oncommand="goDoCommand('cmd_cut');"/>
+    <key id="key_copy" key="C" modifiers="accel" oncommand="goDoCommand('cmd_copy');"/>
+    <key id="key_paste" key="V" modifiers="accel" oncommand="goDoCommand('cmd_paste');"/>
+    <key id="key_selectall" key="A" modifiers="accel" oncommand="goDoCommand('cmd_selectAll');"/>
   </keyset>
 
   <!-- Menus as NetPositive has them (BeOS 5): names, order, triggers, shortcuts. -->
   <menubar id="pn-menubar">
     <menu label="File" accesskey="F">
       <menupopup>
-        <menuitem label="New" accesskey="N" acceltext="N" command="cmd_new"/>
-        <menuitem label="Open Location…" accesskey="L" acceltext="L" command="cmd_location"/>
-        <menuitem label="Open File…" accesskey="F" acceltext="O" command="cmd_open"/>
+        <menuitem key="key_new" label="New" accesskey="N" command="cmd_new"/>
+        <menuitem key="key_location" label="Open Location…" accesskey="L" command="cmd_location"/>
+        <menuitem key="key_open" label="Open File…" accesskey="F" command="cmd_open"/>
         <menuseparator/>
-        <menuitem label="Save As…" accesskey="A" acceltext="S" command="cmd_saveas"/>
-        <menuitem label="Close" accesskey="C" acceltext="W" command="cmd_close"/>
+        <menuitem key="key_saveas" label="Save As…" accesskey="A" command="cmd_saveas"/>
+        <menuitem key="key_close" label="Close" accesskey="C" command="cmd_close"/>
         <menuseparator/>
-        <menuitem label="Page Setup…" accesskey="g" acceltext="P" shift="true" command="cmd_pagesetup"/>
-        <menuitem label="Print…" accesskey="P" acceltext="P" command="cmd_print"/>
+        <menuitem key="key_pagesetup" label="Page Setup…" accesskey="g" command="cmd_pagesetup"/>
+        <menuitem key="key_print" label="Print…" accesskey="P" command="cmd_print"/>
         <menuseparator/>
         <menuitem label="About PowerNet" accesskey="b" command="cmd_about"/>
         <menuseparator/>
-        <menuitem label="Quit" accesskey="Q" acceltext="Q" command="cmd_quit"/>
+        <menuitem key="key_quit" label="Quit" accesskey="Q" command="cmd_quit"/>
       </menupopup>
     </menu>
     <menu label="Edit" accesskey="E">
       <menupopup>
-        <menuitem label="Undo" accesskey="U" acceltext="Z" oncommand="goDoCommand('cmd_undo');"/>
+        <menuitem key="key_undo" label="Undo" accesskey="U" oncommand="goDoCommand('cmd_undo');"/>
         <menuseparator/>
-        <menuitem label="Cut" accesskey="t" acceltext="X" oncommand="goDoCommand('cmd_cut');"/>
-        <menuitem label="Copy" accesskey="C" acceltext="C" oncommand="goDoCommand('cmd_copy');"/>
-        <menuitem label="Paste" accesskey="P" acceltext="V" oncommand="goDoCommand('cmd_paste');"/>
+        <menuitem key="key_cut" label="Cut" accesskey="t" oncommand="goDoCommand('cmd_cut');"/>
+        <menuitem key="key_copy" label="Copy" accesskey="C" oncommand="goDoCommand('cmd_copy');"/>
+        <menuitem key="key_paste" label="Paste" accesskey="P" oncommand="goDoCommand('cmd_paste');"/>
         <menuitem label="Clear" accesskey="l" oncommand="goDoCommand('cmd_delete');"/>
         <menuseparator/>
-        <menuitem label="Select All" accesskey="A" acceltext="A" oncommand="goDoCommand('cmd_selectAll');"/>
+        <menuitem key="key_selectall" label="Select All" accesskey="A" oncommand="goDoCommand('cmd_selectAll');"/>
         <menuseparator/>
-        <menuitem label="Find" accesskey="F" acceltext="F" command="cmd_find"/>
-        <menuitem label="Find Again" accesskey="d" acceltext="G" command="cmd_findagain"/>
+        <menuitem key="key_find" label="Find" accesskey="F" command="cmd_find"/>
+        <menuitem key="key_findagain" label="Find Again" accesskey="d" command="cmd_findagain"/>
         <menuseparator/>
         <menuitem label="Preferences…" accesskey="r" command="cmd_prefs"/>
       </menupopup>
     </menu>
     <menu label="Go" accesskey="G">
       <menupopup id="pn-go-popup" onpopupshowing="PN.fillGoMenu(this);">
-        <menuitem label="Back" accesskey="B" acceltext="←" command="cmd_back"/>
-        <menuitem label="Forward" accesskey="F" acceltext="→" command="cmd_forward"/>
-        <menuitem label="Home" accesskey="H" acceltext="H" command="cmd_home"/>
-        <menuitem label="Search" accesskey="S" acceltext="S" shift="true" command="cmd_search"/>
+        <menuitem key="key_back" label="Back" accesskey="B" command="cmd_back"/>
+        <menuitem key="key_forward" label="Forward" accesskey="F" command="cmd_forward"/>
+        <menuitem key="key_home" label="Home" accesskey="H" command="cmd_home"/>
+        <menuitem key="key_search" label="Search" accesskey="S" command="cmd_search"/>
         <menuseparator id="pn-go-history"/>
       </menupopup>
     </menu>
     <menu label="Bookmarks" accesskey="B">
-      <menupopup>
-        <menuitem label="Add to Bookmarks" accesskey="B" acceltext="B" command="cmd_addmark"/>
+      <menupopup onpopupshowing="if (event.target == this) PN.fillBookmarksMenu(this);">
+        <menuitem key="key_addmark" label="Add to Bookmarks" accesskey="B" command="cmd_addmark"/>
         <menuitem label="Show Bookmarks" accesskey="S" command="cmd_showmarks"/>
         <menuseparator/>
       </menupopup>
@@ -120,11 +127,11 @@
       <menupopup>
         <menuitem label="Full Screen" accesskey="F" command="cmd_fullscreen"/>
         <menuseparator/>
-        <menuitem label="Download Window" accesskey="D" acceltext="D" shift="true" command="cmd_downloads"/>
+        <menuitem key="key_downloads" label="Download Window" accesskey="D" command="cmd_downloads"/>
         <menuseparator/>
-        <menuitem label="Show HTML" accesskey="H" acceltext="H" shift="true" command="cmd_source"/>
-        <menuitem label="Reload Page" accesskey="R" acceltext="R" command="cmd_reload"/>
-        <menuitem label="Load Images" accesskey="I" acceltext="I" disabled="true"/>
+        <menuitem key="key_source" label="Show HTML" accesskey="H" command="cmd_source"/>
+        <menuitem key="key_reload" label="Reload Page" accesskey="R" command="cmd_reload"/>
+        <menuitem label="Load Images" accesskey="I" disabled="true"/>
         <menuseparator/>
         <menu label="Document Encoding" accesskey="E">
           <menupopup id="pn-encoding-popup" onpopupshowing="PN.fillEncodingMenu(this);"/>
@@ -135,15 +142,33 @@
 
   <hbox id="pn-toolbar">
     <image id="pn-proxy" tooltiptext="Drag to make a bookmark"/>
-    <html:input id="pn-url" type="text" spellcheck="false" flex="1"
-                onkeypress="PN.urlKey(event);"/>
+    <textbox id="pn-url" flex="1" spellcheck="false"
+             onkeypress="PN.urlKey(event);"/>
     <toolbarbutton id="pn-back"      class="pn-button" command="cmd_back"/>
     <toolbarbutton id="pn-forward"   class="pn-button" command="cmd_forward"/>
     <toolbarbutton id="pn-stop"      class="pn-button" command="cmd_stop"/>
     <toolbarbutton id="pn-reload"    class="pn-button" command="cmd_reload"/>
     <toolbarbutton id="pn-home"      class="pn-button" command="cmd_home"/>
     <toolbarbutton id="pn-downloads" class="pn-button" command="cmd_downloads"/>
+    <toolbarbutton id="pn-shields"   class="pn-button badged-button" badge=""
+                   oncommand="PNShields.openPanel();"/>
   </hbox>
+
+  <!-- Shields' panel: the site, its switch, what was blocked, the settings -->
+  <popupset>
+    <panel id="pn-shields-panel" noautofocus="true">
+      <vbox id="pn-shields-box">
+        <label id="pn-shields-site" crop="center"/>
+        <checkbox id="pn-shields-toggle" oncommand="PNShields.toggleSite();"/>
+        <description id="pn-shields-status"/>
+        <label id="pn-shields-count"/>
+        <vbox id="pn-shields-hosts"/>
+        <hbox pack="end">
+          <button id="pn-shields-settings" oncommand="PNShields.openSettings();"/>
+        </hbox>
+      </vbox>
+    </panel>
+  </popupset>
 
   <browser id="pn-browser" type="content-primary" flex="1"
            disablehistory="false" src="about:blank"/>
@@ -151,6 +176,5 @@
   <hbox id="pn-statusbar">
     <label id="pn-status" flex="1" crop="end" value=""/>
     <box id="pn-progress" hidden="true"><box id="pn-progress-bar"/></box>
-    <resizer id="pn-resize" dir="bottomright"/>
   </hbox>
 </window>

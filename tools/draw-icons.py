@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draw PowerNet's tool bar art: original pixel art in NetPositive's style.
 
-Each button is a full 39x28 slot image with its icon at the same offset as
-NetPositive's (measured on BeOS 5), so layout code can't shift it. Icon sizes
-match NetPositive's: arrows 15x13, stop 12x12, reload 19x15, home 11x18,
-downloads 15x15, the page's proxy icon 16x16, and PowerNet's own\n32x32 icon for the About window.
+Icon sizes match NetPositive's: arrows 15x13 (16x14 with the shadow), stop 12x12,
+reload 19x15, home 11x18, downloads 15x15, the page's proxy icon 16x16; PowerNet's own icon is 32x32
+(the About window). The buttons
+around them are Haiku's own (native tool bar buttons).
 
 Usage: draw-icons.py OUTDIR [--preview FILE]
 """
@@ -12,18 +12,11 @@ import math
 import sys
 from PIL import Image, ImageDraw
 
-SLOT = (39, 28)
 T = (0, 0, 0, 0)
 
 
 def rgb(v, a=255):
     return (v, v, v, a) if isinstance(v, int) else (*v, a)
-
-
-def slot(icon, ox, oy):
-    im = Image.new("RGBA", SLOT, T)
-    im.alpha_composite(icon, (ox, oy))
-    return im
 
 
 def arrow(left, palette, shadow):
@@ -127,6 +120,43 @@ def proxy():
     return im
 
 
+def shield(palette):
+    """Shields' button: a shield, 13x15, shaded like the arrows (light from the top
+    left), with a light band down its left half as in Shields' own icon."""
+    k, hi, mid, lo = palette
+    w, h = 13, 15
+
+    def half_width(y):
+        # straight sides to row 7, then curving in to the point at the bottom
+        if y <= 7:
+            return 6
+        return max(0, int(round(6 * math.cos((y - 7) / (h - 7) * math.pi / 2))))
+
+    pts = set()
+    for y in range(h):
+        hw = half_width(y)
+        top_notch = 1 if y == 0 else 0          # rounded top corners
+        for x in range(6 - hw + top_notch, 6 + hw + 1 - top_notch):
+            pts.add((x, y))
+    im = Image.new("RGBA", (w, h), T)
+    px = im.load()
+    for x, y in pts:
+        edge = any((x + dx, y + dy) not in pts for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if edge:
+            c = k
+        elif x < 6:
+            c = hi if y < 6 else mid
+        else:
+            c = mid if y < 6 else lo
+        px[x, y] = rgb(c)
+    return im
+
+
+GREY = (82, 214, 181, 148)
+GREEN = ((0, 80, 0), (90, 255, 90), (0, 214, 0), (0, 150, 0))
+ORANGE = ((154, 52, 20), (255, 170, 130), (232, 88, 44), (190, 60, 25))
+
+
 def app_icon():
     """PowerNet's own 32 x 32 icon (the About window): a globe on a yellow pad,
     struck by a red lightning bolt, light from the top left as BeOS icons have it."""
@@ -145,93 +175,34 @@ def app_icon():
     return im
 
 
-def scroll_button(direction, line_above):
-    """BeOS 5 scroll bar arrow button, 13 x 15: a 14-row bevelled button plus the
-    1-row separator (above it for the lower pair, below it for the upper pair)."""
-    im = Image.new("RGBA", (13, 15), rgb(216))
-    d = ImageDraw.Draw(im)
-    top = 1 if line_above else 0
-    sep = 0 if line_above else 14
-    d.line((0, sep, 12, sep), fill=rgb(152))
-    # bevel: white top/left, 198 right, 189 bottom
-    d.line((0, top, 12, top), fill=rgb(255))
-    d.line((0, top, 0, top + 13), fill=rgb(255))
-    d.line((12, top + 1, 12, top + 13), fill=rgb(198))
-    d.line((1, top + 13, 12, top + 13), fill=rgb(189))
-    # outlined triangle, 7 wide, 6 tall, centred
-    cx, cy = 6, top + 7
-    if direction == "up":
-        tri = [(cx, cy - 4), (cx + 4, cy + 3), (cx - 4, cy + 3)]
-    else:
-        tri = [(cx, cy + 3), (cx + 4, cy - 4), (cx - 4, cy - 4)]
-    d.polygon(tri, fill=rgb(232), outline=rgb(110))
-    return im
-
-
-def grip():
-    """The thumb's three square grips, 5 x 19 (5x5 squares, 7 rows apart)."""
-    im = Image.new("RGBA", (5, 19), T)
-    d = ImageDraw.Draw(im)
-    for i in range(3):
-        y = i * 7
-        d.rectangle((0, y, 4, y + 4), fill=rgb(216))
-        d.line((0, y, 3, y), fill=rgb(255))
-        d.line((0, y, 0, y + 3), fill=rgb(255))
-        d.line((4, y, 4, y + 4), fill=rgb(189))
-        d.line((0, y + 4, 4, y + 4), fill=rgb(189))
-    return im
-
-
-def resize_knob():
-    """The window's resize knob in the bottom-right corner, 14 x 14: a stair of dots."""
-    im = Image.new("RGBA", (14, 14), rgb(216))
-    d = ImageDraw.Draw(im)
-    d.line((0, 0, 0, 13), fill=rgb(152))
-    d.line((1, 0, 1, 13), fill=rgb(255))
-    for row in range(4):
-        for col in range(4):
-            if col + row < 3:
-                continue
-            x, y = 2 + col * 3, 1 + row * 3
-            d.point((x + 1, y + 1), fill=rgb(140))
-            d.point((x + 2, y + 2), fill=rgb(255))
-    return im
-
-
-GREY = (82, 214, 181, 148)
-GREEN = ((0, 80, 0), (90, 255, 90), (0, 214, 0), (0, 150, 0))
-
-
 def main():
     out = sys.argv[1]
     icons = {
-        "back-off": slot(arrow(True, GREY, None), 12, 7),
-        "back": slot(arrow(True, GREEN, 150), 12, 7),
-        "forward-off": slot(arrow(False, GREY, None), 11, 7),
-        "forward": slot(arrow(False, GREEN, 150), 11, 7),
-        "stop-off": slot(sphere((200, 200, 200), 99), 13, 8),
-        "stop": slot(sphere((255, 40, 40), (110, 0, 0)), 13, 8),
-        "reload": slot(reload_icon(), 10, 7),
-        "home": slot(rocket(), 14, 5),
-        "downloads": slot(floppy(), 12, 7),
+        "back-off": arrow(True, GREY, None),
+        "back": arrow(True, GREEN, 150),
+        "forward-off": arrow(False, GREY, None),
+        "forward": arrow(False, GREEN, 150),
+        "stop-off": sphere((200, 200, 200), 99),
+        "stop": sphere((255, 40, 40), (110, 0, 0)),
+        "reload": reload_icon(),
+        "home": rocket(),
+        "downloads": floppy(),
+        "shields": shield(ORANGE),
+        "shields-off": shield(GREY),
     }
     for name, im in icons.items():
         im.save(f"{out}/{name}.png")
+    # Shields' settings page heading: the same shield at twice the size
+    big = shield(ORANGE)
+    big.resize((big.width * 2, big.height * 2), Image.NEAREST).save(f"{out}/shields-large.png")
     proxy().save(f"{out}/proxy.png")
     app_icon().save(f"{out}/powernet-32.png")
-    scroll_button("up", False).save(f"{out}/sb-up-top.png")
-    scroll_button("down", False).save(f"{out}/sb-down-top.png")
-    scroll_button("up", True).save(f"{out}/sb-up-bottom.png")
-    scroll_button("down", True).save(f"{out}/sb-down-bottom.png")
-    grip().save(f"{out}/sb-grip.png")
-    resize_knob().save(f"{out}/resize.png")
     if "--preview" in sys.argv:
-        sheet = Image.new("RGBA", (SLOT[0] * (len(icons) + 1), SLOT[1]), rgb(216))
-        sheet.alpha_composite(proxy(), (7, 6))
-        for i, im in enumerate(icons.values()):
-            sheet.alpha_composite(im, ((i + 1) * SLOT[0], 0))
+        ims = [proxy()] + list(icons.values())
+        sheet = Image.new("RGBA", (24 * len(ims), 24), rgb(216))
+        for i, im in enumerate(ims):
+            sheet.alpha_composite(im, (i * 24 + (24 - im.width) // 2, (24 - im.height) // 2))
         sheet = sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST)
         sheet.save(sys.argv[sys.argv.index("--preview") + 1])
-
 
 main()

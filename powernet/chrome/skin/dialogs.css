@@ -16,6 +16,27 @@ window {
   padding: 0;
 }
 
+/* UXP's toolkit theme draws XUL check boxes and radio buttons with CSS (and
+   loses the check mark): have Haiku's control look draw them, as powernet.css does. */
+checkbox > .checkbox-check,
+checkbox > .checkbox-spacer-box > .checkbox-check {
+  -moz-appearance: checkbox;
+  border: none;
+  background: none;
+  min-width: 0;
+  min-height: 0;
+  width: 14px;
+  height: 14px;
+}
+radio > .radio-check,
+radio > .radio-spacer-box > .radio-check {
+  -moz-appearance: radio;
+  border: none;
+  background: none;
+  width: 14px;
+  height: 14px;
+}
+
 /* Buttons are sized as NetPositive's, its default frame included. */
 button {
   margin: 0;

@@ -9,7 +9,8 @@ var PN = {
   get url() { return document.getElementById("pn-url"); },
 
   init() {
-    this.registerContentSheet();
+    if (!window.opener)
+      this.placeWindow();
     this.hookStatus();
     // NetPositive always shows the vertical scroll bar
     let scrollable = this.browser.docShell.QueryInterface(Ci.nsIScrollable);
@@ -26,13 +27,14 @@ var PN = {
     this.load(start);
   },
 
-  // Page scroll bars in BeOS 5's look, on every page.
-  registerContentSheet() {
-    let sss = Cc["@mozilla.org/content/style-sheet-service;1"]
-                .getService(Ci.nsIStyleSheetService);
-    let uri = Services.io.newURI("chrome://powernet/skin/content.css", null, null);
-    if (!sss.sheetRegistered(uri, sss.AGENT_SHEET))
-      sss.loadAndRegisterSheet(uri, sss.AGENT_SHEET);
+  // The window's screenX/screenY (defaults, or remembered by persist) aren't applied
+  // when the window first opens on Haiku; place it from them here.
+  placeWindow() {
+    let de = document.documentElement;
+    let x = parseInt(de.getAttribute("screenX"), 10);
+    let y = parseInt(de.getAttribute("screenY"), 10);
+    if (!isNaN(x) && !isNaN(y) && (window.screenX != x || window.screenY != y))
+      window.moveTo(x, y);
   },
 
   // Link targets in the status strip while the pointer is over a link.
@@ -91,8 +93,7 @@ var PN = {
   reload()  { this.browser.reload(); },
 
   newWindow() {
-    window.open("chrome://powernet/content/powernet.xul", "_blank",
-                "chrome,all,dialog=no", this.newWindowStart());
+    this.newWindowWith(this.newWindowStart());
   },
 
   openFile() {
@@ -134,9 +135,13 @@ var PN = {
     this.newWindowWith("view-source:" + this.browser.currentURI.spec);
   },
 
+  // A new browser window showing url, 20 px down and right of this one.
+  // (openDialog, not open: only openDialog passes url on as window.arguments.)
   newWindowWith(url) {
-    window.open("chrome://powernet/content/powernet.xul", "_blank",
-                "chrome,all,dialog=no", url);
+    let w = window.openDialog("chrome://powernet/content/powernet.xul", "_blank",
+                              "chrome,all,dialog=no", url);
+    w.addEventListener("load", () => w.moveTo(window.screenX + 20, window.screenY + 20),
+                       { once: true });
   },
 
   quit() {

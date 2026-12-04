@@ -168,6 +168,7 @@ var DL = {
     if (w)
       w.PN.newWindow();
     else
-      window.open("chrome://powernet/content/powernet.xul", "_blank", "chrome,all,dialog=no");
+      window.openDialog("chrome://powernet/content/powernet.xul", "_blank", "chrome,all,dialog=no",
+                        PNDialog.pref("powernet.homepage", "about:blank"));
   },
 };

@@ -1,4 +1,11 @@
 content powernet chrome/content/
 skin    powernet classic/1.0 chrome/skin/
+content  shields  shields/content/
+skin     shields  classic/1.0  shields/skin/
+locale   shields  en-US        shields/locale/en-US/
+resource shields  shields/modules/
+# Shields' own icons, replaced by PowerNet's (same style as its tool bar)
+override chrome://shields/skin/icon.svg      chrome://powernet/skin/shields-large.png
+override chrome://shields/skin/shield-on.svg chrome://powernet/skin/shields.png
 component {62ff73dd-711d-4cd9-ad82-49d1bb277d9c} components/pnDownloads.js
 contract @mozilla.org/helperapplauncherdialog;1 {62ff73dd-711d-4cd9-ad82-49d1bb277d9c}

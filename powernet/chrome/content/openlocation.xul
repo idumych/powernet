@@ -33,8 +33,8 @@
         if (w)
           w.PN.load(url);
         else
-          window.open("chrome://powernet/content/powernet.xul", "_blank",
-                      "chrome,all,dialog=no", url);
+          window.openDialog("chrome://powernet/content/powernet.xul", "_blank",
+                            "chrome,all,dialog=no", url);
         window.close();
       },
     };
