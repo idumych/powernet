@@ -82,14 +82,19 @@ which gives `dist/powernet-0.1.0-1-x86_64.hpkg`. It installs PowerNet in `apps/P
 the `powernet` command, a Deskbar entry, and the TeX Gyre fonts as system fonts
 (`data/fonts/otfonts/PowerNet`), so web pages can use them as well as the browser window.
 
-The application's build files are in `powernet/` next to the chrome: `powernet/jar.mn`
-packages `powernet/chrome` from where it is, so the `-app` way below keeps working.
+The application's build files are in `powernet/` next to the chrome
+(`powernet/jar.mn`). After changing chrome, `./mach build` rebuilds in under a minute;
+run `../obj/dist/bin/powernet` from the build without packaging.
 
-## Running it during development
+## Opening addresses and files
 
-PowerNet's chrome can run on an installed UXP browser's engine:
+`powernet ADDRESS-OR-FILE...` opens each one in a window; with PowerNet already
+running, Haiku hands the arguments to it. Tracker offers PowerNet for HTML files and
+bookmark files (a bookmark opens its address).
 
-    basilisk -app /path/to/powernet/powernet/application.ini -profile /tmp/pn -no-remote
+## Tests
+
+    node test/run.js        # bookmark file names and addresses
 
 ## Licence
 

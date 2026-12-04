@@ -1,0 +1,4 @@
+# PowerNet opens the addresses and files it's given (pnCommandLine.js).
+component {0b2bd0a1-6e2b-4f0e-9b39-9d7a3c1e5a41} pnCommandLine.js
+contract @mozilla.org/powernet/clh;1 {0b2bd0a1-6e2b-4f0e-9b39-9d7a3c1e5a41}
+category command-line-handler m-powernet @mozilla.org/powernet/clh;1

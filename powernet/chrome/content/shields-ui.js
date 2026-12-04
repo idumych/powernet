@@ -36,24 +36,32 @@ var PNShields = {
     }, "quit-application-granted", false);
   },
 
-  // Call cb once Shields' filter lists are loaded (or after timeoutMs, so a missing
-  // list never keeps a page from loading). Pages loaded earlier go unblocked.
+  // Call cb once Shields can block: its engine is built and no enabled list is
+  // still missing (on the first run they're being downloaded). Gives up after
+  // timeoutMs, so a list that can't be had never keeps a page from loading.
   whenReady(cb, timeoutMs) {
     this.startOnce();
-    if (Shields.engine || !Shields.enabled) {
+    let ready = () => !Shields.enabled ||
+                      (Shields.engine && !Shields._missingLists().length);
+    if (ready()) {
       cb();
       return;
     }
     let done = false;
-    let finish = () => {
-      if (done) return;
+    let topics = ["shields-engine-ready", "shields-lists-updated"];
+    let finish = force => {
+      if (done || !(force || ready()))
+        return;
       done = true;
-      Services.obs.removeObserver(obs, "shields-engine-ready");
+      for (let t of topics)
+        Services.obs.removeObserver(obs, t);
       cb();
     };
-    let obs = { observe: finish };
-    Services.obs.addObserver(obs, "shields-engine-ready", false);
-    setTimeout(finish, timeoutMs || 5000);
+    // lists-updated also comes when a download failed: then load anyway
+    let obs = { observe: (s, topic) => finish(topic == "shields-lists-updated" && !!Shields.engine) };
+    for (let t of topics)
+      Services.obs.addObserver(obs, t, false);
+    setTimeout(() => finish(true), timeoutMs || 15000);
   },
 
   init() {

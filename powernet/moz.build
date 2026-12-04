@@ -3,8 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# The standalone build (--enable-application=powernet). The chrome stays
-# where the -app package (application.ini, chrome.manifest) has it.
+# PowerNet as a UXP application (--enable-application=powernet).
 
 CONFIGURE_SUBST_FILES += ['installer/Makefile']
 
@@ -12,9 +11,10 @@ DIRS += ['app']
 
 JAR_MANIFESTS += ['jar.mn']
 
-# Downloads saved without a question (the -app package registers it from
-# chrome.manifest).
+# Downloads saved without a question; addresses and files from the command line.
 EXTRA_COMPONENTS += [
+    'components/pnCommandLine.js',
+    'components/pnCommandLine.manifest',
     'components/pnDownloads.js',
     'components/pnDownloads.manifest',
 ]

@@ -1,7 +1,5 @@
 pref("toolkit.defaultChromeURI", "chrome://powernet/content/powernet.xul");
 pref("powernet.homepage", "chrome://powernet/content/startup.html");
-pref("browser.dom.window.dump.enabled", true);
-pref("javascript.options.showInConsole", true);
 // No toolkit scroll bar look: the page's scroll bars are drawn by our skin.
 pref("ui.useOverlayScrollbars", 0);
 // Page fonts as NetPositive's defaults: Dutch801 (a Times design), 13 px here to match its width, Swis721,
@@ -17,10 +15,10 @@ pref("font.size.fixed.x-western", 12);
 pref("font.minimum-size.x-western", 0);
 // File > New: 0 clones the current window, 1 opens the home page, 2 a blank page
 pref("powernet.newwindow", 0);
-pref("powernet.searchpage", "");
+pref("powernet.searchpage", "https://duckduckgo.com/");
 // Downloads: NetPositive saves without asking, into one folder, and can open
 // each file once it's in (Downloads > Auto Launch)
-pref("powernet.download.autolaunch", true);
+pref("powernet.download.autolaunch", false);   // off: pages could open files in other apps
 pref("browser.download.useDownloadDir", true);
 pref("browser.download.folderList", 2);
 pref("browser.download.dir", "/boot/home/Downloads");

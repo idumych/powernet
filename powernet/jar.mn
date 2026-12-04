@@ -2,15 +2,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# The same chrome:// URLs as chrome.manifest gives the -app package.
 # Wildcards take subfolders too (skin/fonts); a new file needs a reconfigure.
 powernet.jar:
 % content powernet %content/powernet/
 % skin powernet classic/1.0 %skin/classic/powernet/
+% resource powernet %modules/powernet/
   content/powernet/ (chrome/content/*)
   skin/classic/powernet/ (chrome/skin/*)
+  modules/powernet/ (modules/*)
 
-# Shields (powernet/shields), registered as chrome.manifest does.
+# Shields (powernet/shields).
 shields.jar:
 % content shields %content/shields/
 % skin shields classic/1.0 %skin/classic/shields/

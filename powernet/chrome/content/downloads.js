@@ -155,12 +155,12 @@ var DL = {
 
   updateMenu() {
     document.getElementById("dl-autolaunch")
-            .setAttribute("checked", PNDialog.pref("powernet.download.autolaunch", true));
+            .setAttribute("checked", PNDialog.pref("powernet.download.autolaunch", false));
   },
 
   toggleAutoLaunch() {
     PNDialog.setPref("powernet.download.autolaunch",
-                     !PNDialog.pref("powernet.download.autolaunch", true));
+                     !PNDialog.pref("powernet.download.autolaunch", false));
   },
 
   newBrowser() {

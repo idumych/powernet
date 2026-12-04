@@ -26,7 +26,7 @@ var PN = {
                 ? window.arguments[0] : this.homePage();
     // the first page waits for Shields' lists, so its ads are blocked too
     if (typeof PNShields != "undefined")
-      PNShields.whenReady(() => this.load(start), 5000);
+      PNShields.whenReady(() => this.load(start), 15000);
     else
       this.load(start);
   },
@@ -86,8 +86,14 @@ var PN = {
   },
 
   urlKey(event) {
-    if (event.keyCode == KeyEvent.DOM_VK_RETURN)
+    if (event.keyCode == KeyEvent.DOM_VK_RETURN) {
+      this._typed = false;
       this.load(this.url.value);
+    } else if (event.keyCode == KeyEvent.DOM_VK_ESCAPE && this._typed) {
+      this._typed = false;
+      this.url.value = this.browser.currentURI.spec;
+      event.stopPropagation();   // Escape here undoes the typing, it doesn't stop the page
+    }
   },
 
   back()    { if (this.browser.canGoBack) this.browser.goBack(); },
@@ -110,13 +116,34 @@ var PN = {
     });
   },
 
-  notYet(what) { this.setStatus(what + " is not done yet"); },
-  saveAs()        { this.notYet("Save As"); },
-  print()         { this.notYet("Print"); },
-  pageSetup()     { this.notYet("Page Setup"); },
-  search()        { this.notYet("Search"); },
-  addBookmark()   { this.notYet("Add to Bookmarks"); },
-  showBookmarks() { this.notYet("Show Bookmarks"); },
+  // toolkit's Save As (contentAreaUtils.js): asks where, saves the page and its parts
+  saveAs() {
+    saveDocument(this.browser.contentDocument);
+  },
+
+  // Haiku's print job dialog, then the page (UXP prints with BPrintJob on Haiku)
+  print() {
+    this.browser.contentWindow.print();
+  },
+
+  pageSetup() {
+    PrintUtils.showPageSetup();
+  },
+
+  // The search page from Preferences > General
+  search() {
+    let page = Services.prefs.getCharPref("powernet.searchpage");
+    if (page)
+      this.load(page);
+    else
+      this.setStatus("Set a search page in Preferences");
+  },
+
+  // The address field keeps what you type until you press Enter or Escape:
+  // a page that finishes loading (or redirects) meanwhile doesn't replace it.
+  urlInput() {
+    this._typed = true;
+  },
 
   fillEncodingMenu(popup) {
     if (popup.childNodes.length)
@@ -198,10 +225,6 @@ var PN = {
   },
 
   setBusy(busy) {
-    if (busy)
-      document.documentElement.setAttribute("busy", "true");
-    else
-      document.documentElement.removeAttribute("busy");
     document.getElementById("cmd_stop").setAttribute("disabled", !busy);
   },
 
@@ -236,7 +259,7 @@ var PN = {
     onLocationChange(wp, request, location, flags) {
       if (!wp.isTopLevel)
         return;
-      if (location.spec != "about:blank" || !PN.url.value)
+      if (!PN._typed && (location.spec != "about:blank" || !PN.url.value))
         PN.url.value = location.spec;
       PN.updateButtons();
       PN.updateTitle();

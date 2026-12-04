@@ -12,6 +12,8 @@
         onload="PN.init();">
 
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
+  <script type="application/javascript" src="chrome://global/content/contentAreaUtils.js"/>
+  <script type="application/javascript" src="chrome://global/content/printUtils.js"/>
   <script type="application/javascript" src="chrome://powernet/content/powernet.js"/>
   <script type="application/javascript" src="chrome://powernet/content/bookmarks.js"/>
   <script type="application/javascript" src="chrome://powernet/content/shields-ui.js"/>
@@ -143,7 +145,7 @@
   <hbox id="pn-toolbar">
     <image id="pn-proxy" tooltiptext="Drag to make a bookmark"/>
     <textbox id="pn-url" flex="1" spellcheck="false"
-             onkeypress="PN.urlKey(event);"/>
+             oninput="PN.urlInput();" onkeypress="PN.urlKey(event);"/>
     <toolbarbutton id="pn-back"      class="pn-button" command="cmd_back"/>
     <toolbarbutton id="pn-forward"   class="pn-button" command="cmd_forward"/>
     <toolbarbutton id="pn-stop"      class="pn-button" command="cmd_stop"/>

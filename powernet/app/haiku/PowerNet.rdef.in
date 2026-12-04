@@ -10,10 +10,19 @@ resource app_signature "application/x-vnd.PowerNet";
 /* The name the engine shows in notifications and print jobs. */
 resource(1, "UXP:APP_NAME") "PowerNet";
 
-/* One instance per signature (no X11 remoting on Haiku): a second launch hands
- * its arguments to the running instance. -P/-profile and -no-remote get their
- * own signature, which B_EXCLUSIVE_LAUNCH lets run alongside. */
-resource app_flags B_EXCLUSIVE_LAUNCH;
+/* Haiku's default, multiple launch: the engine decides (widget/haiku/
+ * HaikuApplication.cpp). A second launch hands its arguments to the running
+ * PowerNet; with -no-remote or another profile it gets a signature of its own
+ * and runs alongside. B_EXCLUSIVE_LAUNCH stopped those before the engine saw them. */
+resource app_flags B_MULTIPLE_LAUNCH;
+
+/* What Tracker offers to open with PowerNet (the command-line handler,
+ * components/pnCommandLine.js, opens them; bookmarks open their address). */
+resource file_types message {
+	"types" = "text/html",
+	"types" = "application/xhtml+xml",
+	"types" = "application/x-vnd.Be-bookmark"
+};
 
 resource app_version {
 	major  = @MAJOR@,
