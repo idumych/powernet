@@ -24,7 +24,11 @@ var PN = {
     // A URL from the command line or window.openDialog(), else the home page.
     let start = (window.arguments && typeof window.arguments[0] == "string")
                 ? window.arguments[0] : this.homePage();
-    this.load(start);
+    // the first page waits for Shields' lists, so its ads are blocked too
+    if (typeof PNShields != "undefined")
+      PNShields.whenReady(() => this.load(start), 5000);
+    else
+      this.load(start);
   },
 
   // The window's screenX/screenY (defaults, or remembered by persist) aren't applied
