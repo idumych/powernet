@@ -37,11 +37,16 @@ window {
   font: message-box;
 }
 
+/* NetPositive's buttons sit in even 39 px slots, icons centred */
 .pn-button {
   -moz-appearance: toolbarbutton;
-  min-width: 35px;
-  margin: 0 2px;
-  padding: 2px 8px;
+  -moz-box-pack: center;
+  -moz-box-align: center;
+  width: 39px;
+  min-width: 39px;
+  max-width: 39px;
+  margin: 0;
+  padding: 2px 0;
 }
 .pn-button > .toolbarbutton-text { display: none; }
 .pn-button > .toolbarbutton-icon { margin: 0; }
