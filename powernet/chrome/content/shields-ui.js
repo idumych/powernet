@@ -36,6 +36,26 @@ var PNShields = {
     }, "quit-application-granted", false);
   },
 
+  // Call cb once Shields' filter lists are loaded (or after timeoutMs, so a missing
+  // list never keeps a page from loading). Pages loaded earlier go unblocked.
+  whenReady(cb, timeoutMs) {
+    this.startOnce();
+    if (Shields.engine || !Shields.enabled) {
+      cb();
+      return;
+    }
+    let done = false;
+    let finish = () => {
+      if (done) return;
+      done = true;
+      Services.obs.removeObserver(obs, "shields-engine-ready");
+      cb();
+    };
+    let obs = { observe: finish };
+    Services.obs.addObserver(obs, "shields-engine-ready", false);
+    setTimeout(finish, timeoutMs || 5000);
+  },
+
   init() {
     this.startOnce();
     this.button = document.getElementById("pn-shields");

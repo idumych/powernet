@@ -2,3 +2,7 @@
 __pycache__/
 /obj*/
 /dist/
+*.hpkg
+/configure
+/mozconfig
+/.mozconfig*

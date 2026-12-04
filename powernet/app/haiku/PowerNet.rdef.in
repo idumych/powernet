@@ -1,0 +1,30 @@
+/*
+ * Haiku application resources for PowerNet.
+ * powernet/app/Makefile.in fills in the version (VERSION in haiku-app.env),
+ * compiles this with rc and attaches it with xres right after linking (after
+ * any strip, which drops resources).
+ */
+
+resource app_signature "application/x-vnd.PowerNet";
+
+/* The name the engine shows in notifications and print jobs. */
+resource(1, "UXP:APP_NAME") "PowerNet";
+
+/* One instance per signature (no X11 remoting on Haiku): a second launch hands
+ * its arguments to the running instance. -P/-profile and -no-remote get their
+ * own signature, which B_EXCLUSIVE_LAUNCH lets run alongside. */
+resource app_flags B_EXCLUSIVE_LAUNCH;
+
+resource app_version {
+	major  = @MAJOR@,
+	middle = @MIDDLE@,
+	minor  = @MINOR@,
+
+	variety = B_APPV_FINAL,
+	internal = 0,
+
+	short_info = "PowerNet @VERSION@",
+	long_info = "PowerNet @VERSION@, a NetPositive-style web browser for Haiku and Renku OS."
+};
+
+#include "icon.rdef"

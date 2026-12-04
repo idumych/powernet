@@ -1,0 +1,24 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# The same chrome:// URLs as chrome.manifest gives the -app package.
+# Wildcards take subfolders too (skin/fonts); a new file needs a reconfigure.
+powernet.jar:
+% content powernet %content/powernet/
+% skin powernet classic/1.0 %skin/classic/powernet/
+  content/powernet/ (chrome/content/*)
+  skin/classic/powernet/ (chrome/skin/*)
+
+# Shields (powernet/shields), registered as chrome.manifest does.
+shields.jar:
+% content shields %content/shields/
+% skin shields classic/1.0 %skin/classic/shields/
+% locale shields en-US %locale/en-US/shields/
+% resource shields %modules/shields/
+% override chrome://shields/skin/icon.svg chrome://powernet/skin/shields-large.png
+% override chrome://shields/skin/shield-on.svg chrome://powernet/skin/shields.png
+  content/shields/ (shields/content/*)
+  skin/classic/shields/ (shields/skin/*)
+  locale/en-US/shields/ (shields/locale/en-US/*)
+  modules/shields/ (shields/modules/*)

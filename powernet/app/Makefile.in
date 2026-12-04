@@ -1,0 +1,31 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+PROGRAMS_DEST = $(DIST)/bin
+
+include $(topsrcdir)/config/config.mk
+
+ifeq ($(OS_ARCH),Haiku)
+# Haiku keeps the app signature, version, supported types and the vector icon
+# as resources appended to the executable. Attach them after the link (and
+# after any strip, which would drop them) via MOZ_POST_PROGRAM_COMMAND.
+HAIKU_RSRC = $(MOZ_APP_NAME).rsrc
+EXTRA_DEPS += $(HAIKU_RSRC)
+GARBAGE += $(HAIKU_RSRC) PowerNet.rdef
+MOZ_POST_PROGRAM_COMMAND = $(srcdir)/haiku/attach-resources.sh $(HAIKU_RSRC)
+
+# MOZ_APP_VERSION is VERSION in haiku-app.env (see confvars.sh).
+PN_VERSION_PARTS := $(subst ., ,$(MOZ_APP_VERSION)) 0 0 0
+
+PowerNet.rdef: $(srcdir)/haiku/PowerNet.rdef.in $(DEPTH)/config/autoconf.mk
+	sed -e 's/@VERSION@/$(MOZ_APP_VERSION)/g' \
+	    -e 's/@MAJOR@/$(word 1,$(PN_VERSION_PARTS))/' \
+	    -e 's/@MIDDLE@/$(word 2,$(PN_VERSION_PARTS))/' \
+	    -e 's/@MINOR@/$(word 3,$(PN_VERSION_PARTS))/' $< > $@
+
+$(HAIKU_RSRC): PowerNet.rdef $(srcdir)/haiku/icon.rdef
+	rc -I $(srcdir)/haiku -o $@ PowerNet.rdef
+endif
+
+include $(topsrcdir)/config/rules.mk
