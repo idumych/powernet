@@ -63,6 +63,10 @@
 @RESPATH@/chrome/toolkit.manifest
 @RESPATH@/chrome/pippki@JAREXT@
 @RESPATH@/chrome/pippki.manifest
+#ifdef MOZ_DEVTOOLS_SERVER
+@RESPATH@/chrome/devtools@JAREXT@
+@RESPATH@/chrome/devtools.manifest
+#endif
 
 @RESPATH@/@PREF_DIR@/powernet.js
 @RESPATH@/goanna.js

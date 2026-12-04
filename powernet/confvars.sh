@@ -9,7 +9,8 @@ MOZ_APP_VENDOR=PowerNet
 MOZ_APP_NAME=powernet
 
 # The version lives in haiku-app.env (VERSION), as the package's does.
-MOZ_APP_VERSION=`. "${_topsrcdir}/haiku-app.env" && echo "$VERSION"`
+# _topsrcdir is platform/ and MOZ_BUILD_APP ../powernet.
+MOZ_APP_VERSION=`. "${_topsrcdir}/${MOZ_BUILD_APP}/../haiku-app.env" && echo "$VERSION"`
 MOZ_APP_VERSION_DISPLAY=$MOZ_APP_VERSION
 
 # The same ID as powernet/application.ini (the -app package).
