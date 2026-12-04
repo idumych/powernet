@@ -1,170 +1,60 @@
-/* PowerNet: NetPositive's window as BeOS R5.0.3 draws it.
+/* PowerNet: NetPositive's window layout, drawn with Haiku's own controls.
  *
- * Every size here is measured from BeOS 5 at 1024x768 (powernet-ref/), relative
- * to the window's content area. Colours are BeOS's own (panel grey 216 and its
- * tints), not the 16-bit screenshot's shifted values. Nothing uses the system
- * control look (-moz-appearance: none), so Haiku's theme can't change it.
- *
- *   rows 0-19   menu bar: line 240, 17 rows 216, line 184, line 152;
- *               titles start 8 px in, 19 px apart; 12 px Swis721, cap top at row 5
- *   rows 20-47  tool bar (216): proxy icon 16x16 at (7, 6); URL field from x 29,
- *               rows 4-22, stretching to 4 px before the buttons; six buttons in
- *               39 px slots, icons centred, ending 2 px from the right edge
- *   rows 48-    page, with a 14 px vertical scroll bar
- *   last 15     status strip: line 152, shine 255, 12 rows 216, line 152;
- *               the scroll bar's column holds the resize knob
- * (Measured on NetPositive 2.x, BeOS 5 Pro, window content 613 x 570.)
+ * Layout follows NetPositive on BeOS 5 (measured at 1024x768): the menu bar; one
+ * tool bar row with the page's proxy icon, a URL field that stretches, and six
+ * buttons (Back, Forward, Stop, Reload, Home, Downloads); the page with its
+ * vertical scroll bar always shown; a status strip along the bottom.
+ * Every control keeps its native appearance (Haiku's control look, system fonts
+ * and colours), so PowerNet follows the user's Haiku appearance settings.
  */
-
-@font-face {
-  font-family: "PowerNet Sans";
-  src: url("chrome://powernet/skin/fonts/texgyreheros-regular.otf");
-}
-@font-face {
-  font-family: "PowerNet Sans";
-  font-weight: bold;
-  src: url("chrome://powernet/skin/fonts/texgyreheros-bold.otf");
-}
 
 @namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
 @namespace html url("http://www.w3.org/1999/xhtml");
 
-:root {
-  --pn-panel: rgb(216, 216, 216);
-  --pn-shine: rgb(255, 255, 255);
-  --pn-light: rgb(240, 240, 240);   /* B_LIGHTEN_1_TINT on 216 */
-  --pn-dark1: rgb(184, 184, 184);   /* B_DARKEN_1_TINT */
-  --pn-dark2: rgb(152, 152, 152);   /* B_DARKEN_2_TINT */
-  --pn-dark4: rgb(96, 96, 96);      /* B_DARKEN_4_TINT */
-  /* Swis721 BT where it's installed, else TeX Gyre Heros (same design, free licence) */
-  --pn-font: 12px "Swis721 BT", "PowerNet Sans", sans-serif;
-}
-
 window {
-  -moz-appearance: none;
-  background-color: var(--pn-panel);
-  font: var(--pn-font);
-  color: black;
+  font: message-box;
 }
 
-/* ---- menu bar ---- */
-menubar {
-  -moz-appearance: none;
-  margin: 0;
-  padding: 0;
-  height: 20px;
-  background-color: var(--pn-panel);
-  border-top: 1px solid var(--pn-light);
-  border-bottom: 1px solid var(--pn-dark2);
-  box-shadow: inset 0 -1px 0 var(--pn-dark1);
-}
-
-menubar > menu {
-  -moz-appearance: none;
-  margin: 0;
-  /* "File" starts 8 px in; each title is 19 px after the previous one ends */
-  padding: 0 9px 2px 7px;
-  border: none;
-  font: var(--pn-font);
-  color: black;
-}
-menubar > menu > .menubar-text,
-menubar > menu > label { margin: -1px 0 0 0 !important; padding: 0 !important; }
-menubar > menu[_moz-menuactive="true"],
-menubar > menu[open="true"] {
-  background-color: var(--pn-dark1);
-}
-
-menupopup {
-  -moz-appearance: none;
-  background-color: var(--pn-panel);
-  border: 1px solid var(--pn-dark4);
-  padding: 0;
-  font: var(--pn-font);
-}
-menuitem, menupopup > menu {
-  -moz-appearance: none;
-  padding: 1px 6px;
-  color: black;
-}
-menuitem[_moz-menuactive="true"], menupopup > menu[_moz-menuactive="true"] {
-  background-color: var(--pn-dark1);
-  color: black;
-}
-menuitem[disabled="true"] { color: var(--pn-dark2); }
-menuseparator {
-  -moz-appearance: none;
-  margin: 3px 0;
-  padding: 0;
-  border-top: 1px solid var(--pn-dark2);
-  border-bottom: 1px solid var(--pn-shine);
-}
-
-/* ---- tool bar ---- */
+/* ---- tool bar: proxy icon, URL field, buttons ---- */
 #pn-toolbar {
-  -moz-appearance: none;
-  height: 28px;
-  margin: 0;
-  padding: 0;
-  background-color: var(--pn-panel);
-  -moz-box-align: start;
+  -moz-appearance: toolbar;
+  -moz-box-align: center;
+  min-height: 28px;
+  padding: 2px 2px 2px 7px;
 }
 
 /* the page's proxy icon: drag it to make a bookmark */
 #pn-proxy {
   width: 16px;
   height: 16px;
-  margin: 6px 0 0 7px;
+  margin: 0 6px 0 0;
   list-style-image: url("chrome://powernet/skin/proxy.png");
 }
 
 #pn-url {
-  -moz-appearance: none;
-  box-sizing: border-box;
-  -moz-box-flex: 1;
   min-width: 60px;
-  height: 19px;
-  margin: 4px 3px 0 6px;
-  padding: 0 0 0 2px;
-  font: var(--pn-font);
-  color: black;
-  background-color: var(--pn-shine);
-  /* BTextControl: outer 184 / 255, inner 96 / 216 */
-  border: 1px solid;
-  border-color: var(--pn-dark1) var(--pn-shine) var(--pn-shine) var(--pn-dark1);
-  box-shadow: inset 1px 1px 0 var(--pn-dark4), inset -1px -1px 0 var(--pn-panel);
-}
-#pn-url:focus {
-  box-shadow: inset 1px 1px 0 rgb(0, 0, 255), inset -1px -1px 0 rgb(0, 0, 255);
+  margin: 0 4px 0 0;
+  font: message-box;
 }
 
 .pn-button {
-  -moz-appearance: none;
-  margin: 0;
-  padding: 0;
-  border: none;
-  width: 39px;
-  height: 28px;
-  min-width: 39px;
-  min-height: 28px;
-  background: transparent;
+  -moz-appearance: toolbarbutton;
+  min-width: 35px;
+  margin: 0 2px;
+  padding: 2px 8px;
 }
 .pn-button > .toolbarbutton-text { display: none; }
-/* each image is the whole 39x28 slot, icon already placed (tools/draw-icons.py) */
-.pn-button > .toolbarbutton-icon { margin: 0; padding: 0; width: 39px; height: 28px; }
-#pn-downloads { margin-right: 2px; }
-#pn-downloads { list-style-image: url("chrome://powernet/skin/downloads.png"); }
+.pn-button > .toolbarbutton-icon { margin: 0; }
 
-#pn-back    { list-style-image: url("chrome://powernet/skin/back.png"); }
-#pn-forward { list-style-image: url("chrome://powernet/skin/forward.png"); }
-#pn-home    { list-style-image: url("chrome://powernet/skin/home.png"); }
-#pn-stop    { list-style-image: url("chrome://powernet/skin/stop.png"); }
-#pn-reload  { list-style-image: url("chrome://powernet/skin/reload.png"); }
-.pn-button[disabled="true"] { opacity: 1; }
+#pn-back      { list-style-image: url("chrome://powernet/skin/back.png"); }
+#pn-forward   { list-style-image: url("chrome://powernet/skin/forward.png"); }
+#pn-stop      { list-style-image: url("chrome://powernet/skin/stop.png"); }
+#pn-reload    { list-style-image: url("chrome://powernet/skin/reload.png"); }
+#pn-home      { list-style-image: url("chrome://powernet/skin/home.png"); }
+#pn-downloads { list-style-image: url("chrome://powernet/skin/downloads.png"); }
 #pn-back[disabled="true"]    { list-style-image: url("chrome://powernet/skin/back-off.png"); }
 #pn-forward[disabled="true"] { list-style-image: url("chrome://powernet/skin/forward-off.png"); }
 #pn-stop[disabled="true"]    { list-style-image: url("chrome://powernet/skin/stop-off.png"); }
-#pn-reload[disabled="true"]  { list-style-image: url("chrome://powernet/skin/reload.png"); }
 
 /* ---- page ---- */
 #pn-browser {
@@ -172,45 +62,32 @@ menuseparator {
   border: none;
 }
 
-/* ---- status strip (where the horizontal scroll bar would be) ----
- * 15 rows: line 152, shine 255, 12 rows 216, line 152. Text: 10 px, starting 14 px in,
- * baseline on row 10. The resize knob sits under the scroll bar, at the right. */
+/* ---- status strip ---- */
 #pn-statusbar {
-  -moz-appearance: none;
-  height: 15px;
+  -moz-appearance: statusbar;
+  -moz-box-align: center;
   min-height: 15px;
-  max-height: 15px;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  background-color: var(--pn-panel);
-  border-top: 1px solid var(--pn-dark2);
-  border-bottom: 1px solid var(--pn-dark2);
-  box-shadow: inset 1px 1px 0 var(--pn-shine);
+  padding: 0 0 0 10px;
 }
 #pn-status {
-  margin: 1px 0 0 14px;
+  margin: 0;
   padding: 0;
-  font: 10px "Swis721 BT", "PowerNet Sans", sans-serif;
-  line-height: 12px;
-  height: 12px;
+  font: message-box;
+  font-size: 90%;
 }
 #pn-progress {
+  -moz-appearance: progressbar;
   width: 80px;
-  height: 9px;
-  margin: 2px 4px 0;
-  border: 1px solid var(--pn-dark4);
-  background-color: var(--pn-shine);
+  height: 10px;
+  margin: 0 4px;
 }
 #pn-progress-bar {
-  height: 7px;
+  -moz-appearance: progresschunk;
+  height: 100%;
   width: 0;
-  background-color: rgb(0, 0, 192);
 }
 #pn-resize {
+  -moz-appearance: resizer;
   width: 14px;
-  height: 13px;
-  margin: 0;
-  -moz-window-dragging: no-drag;
-  background: url("chrome://powernet/skin/resize.png") no-repeat 0 -1px;
+  height: 14px;
 }
