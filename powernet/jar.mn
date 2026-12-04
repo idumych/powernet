@@ -3,14 +3,12 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 # The same chrome:// URLs as chrome.manifest gives the -app package.
-# Wildcards: a file added to these folders needs only a reconfigure; a new
-# folder needs a line here.
+# Wildcards take subfolders too (skin/fonts); a new file needs a reconfigure.
 powernet.jar:
 % content powernet %content/powernet/
 % skin powernet classic/1.0 %skin/classic/powernet/
   content/powernet/ (chrome/content/*)
   skin/classic/powernet/ (chrome/skin/*)
-  skin/classic/powernet/fonts/ (chrome/skin/fonts/*)
 
 # Shields (powernet/shields), registered as chrome.manifest does.
 shields.jar:
