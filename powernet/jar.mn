@@ -11,3 +11,16 @@ powernet.jar:
   content/powernet/ (chrome/content/*)
   skin/classic/powernet/ (chrome/skin/*)
   skin/classic/powernet/fonts/ (chrome/skin/fonts/*)
+
+# Shields (powernet/shields), registered as chrome.manifest does.
+shields.jar:
+% content shields %content/shields/
+% skin shields classic/1.0 %skin/classic/shields/
+% locale shields en-US %locale/en-US/shields/
+% resource shields %modules/shields/
+% override chrome://shields/skin/icon.svg chrome://powernet/skin/shields-large.png
+% override chrome://shields/skin/shield-on.svg chrome://powernet/skin/shields.png
+  content/shields/ (shields/content/*)
+  skin/classic/shields/ (shields/skin/*)
+  locale/en-US/shields/ (shields/locale/en-US/*)
+  modules/shields/ (shields/modules/*)

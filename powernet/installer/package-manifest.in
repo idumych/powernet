@@ -59,6 +59,8 @@
 
 @RESPATH@/chrome/powernet@JAREXT@
 @RESPATH@/chrome/powernet.manifest
+@RESPATH@/chrome/shields@JAREXT@
+@RESPATH@/chrome/shields.manifest
 @RESPATH@/chrome/toolkit@JAREXT@
 @RESPATH@/chrome/toolkit.manifest
 @RESPATH@/chrome/pippki@JAREXT@
