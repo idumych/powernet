@@ -8,8 +8,8 @@ from [idumych/uxp-haiku](https://github.com/idumych/uxp-haiku).
 PowerNet is an independent community project. It isn't affiliated with Be, Inc., its
 successors, or any other browser project.
 
-**Status:** early work (0.1.0). The browser window, bookmarks, Shields and the Haiku
-package work; the other windows (Downloads, Find, Preferences, About) are in progress.
+**Status:** early work (0.1.0). The browser window, its Find, Open Location, Downloads,
+Preferences and About windows, bookmarks, Shields and the Haiku package work.
 
 ## NetPositive's layout, Haiku's controls
 
@@ -23,6 +23,17 @@ with the system fonts and colours, so PowerNet follows your appearance settings.
 
 The icons are PowerNet's own, drawn in NetPositive's style by
 [`tools/draw-icons.py`](tools/draw-icons.py); no Be artwork is included.
+
+## The other windows
+
+Find (and Find Again), Open Location, Downloads, Preferences and About have NetPositive's
+layout and sizes too ([`tools/compare-windows.py`](tools/compare-windows.py) checks them
+against measurements of NetPositive). As NetPositive did, a file the browser can't show is
+saved straight to the download folder, and the Downloads window opens by itself.
+Preferences has NetPositive's five panes; options UXP can't honour (days of Go menu
+history, background images, Haiku error messages, the Security options) are shown but
+turned off. Haiku's system font is larger than BeOS's, so in Preferences some fields sit
+further right than in NetPositive.
 
 ## Bookmarks
 
