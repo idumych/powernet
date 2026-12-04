@@ -43,6 +43,11 @@ cp "$top/powernet/shields/PROVENANCE" "$stage/apps/PowerNet/SHIELDS-PROVENANCE.t
 # The fonts, for web pages too.
 cp "$fonts"/*.otf "$fonts/GUST-FONT-LICENSE.txt" "$stage/data/fonts/otfonts/PowerNet/"
 
+# fontconfig's cache of otfonts doesn't notice the new folder by itself.
+mkdir -p "$stage/boot/post-install"
+cp "$here/fonts-post-install.sh" "$stage/boot/post-install/powernet-fonts.sh"
+chmod +x "$stage/boot/post-install/powernet-fonts.sh"
+
 # Tracker reads the signature and icon attached at link time.
 mimeset -f "$stage/apps/PowerNet/powernet" 2>/dev/null || true
 

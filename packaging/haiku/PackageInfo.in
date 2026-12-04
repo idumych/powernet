@@ -24,6 +24,10 @@ provides		{
 	cmd:powernet = @VERSION@
 }
 
+post_install_scripts	{
+	"boot/post-install/powernet-fonts.sh"
+}
+
 requires		{
 	haiku >= r1~beta6
 @REQUIRES@
