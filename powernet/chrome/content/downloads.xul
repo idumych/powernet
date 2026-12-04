@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<!-- Downloads: NetPositive's window (BeOS 5: content 315 x 201, opening in the
+     screen's bottom right corner). A menu bar (File, Downloads), the list with
+     its vertical scroll bar always shown, and a horizontal scroll bar strip
+     with the resize knob. Each download is a 43 px row: its file icon (32 x 32
+     at 5,6), the name, and under it the size or progress. -->
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://powernet/skin/dialogs.css" type="text/css"?>
+<window id="pn-downloads-window"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        windowtype="powernet:downloads"
+        title="Downloads"
+        width="315" height="201"
+        persist="screenX screenY width height"
+        onload="DL.init();" onunload="DL.uninit();">
+  <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/dialogs.js"/>
+  <script type="application/javascript" src="chrome://powernet/content/downloads.js"/>
+
+  <commandset>
+    <command id="dl_new"     oncommand="DL.newBrowser();"/>
+    <command id="dl_close"   oncommand="window.close();"/>
+    <command id="dl_quit"    oncommand="Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);"/>
+    <command id="dl_stop"    oncommand="DL.stopAll();"/>
+    <command id="dl_retry"   oncommand="DL.retryStopped();"/>
+    <command id="dl_delete"  oncommand="DL.deleteAll();"/>
+  </commandset>
+  <keyset>
+    <key key="N" modifiers="accel" command="dl_new"/>
+    <key key="W" modifiers="accel" command="dl_close"/>
+    <key key="Q" modifiers="accel" command="dl_quit"/>
+  </keyset>
+
+  <!-- NetPositive's menus: names, order, triggers, shortcuts -->
+  <menubar id="dl-menubar">
+    <menu id="dl-file-menu" label="File" accesskey="F">
+      <menupopup>
+        <menuitem label="New Browser Window" accesskey="N" acceltext="N" command="dl_new"/>
+        <menuseparator/>
+        <menuitem label="Close" accesskey="C" acceltext="W" command="dl_close"/>
+        <menuitem label="Quit" accesskey="Q" acceltext="Q" command="dl_quit"/>
+      </menupopup>
+    </menu>
+    <menu id="dl-downloads-menu" label="Downloads" accesskey="D">
+      <menupopup onpopupshowing="DL.updateMenu();">
+        <menuitem id="dl-autolaunch" label="Auto Launch" accesskey="A" type="checkbox"
+                  oncommand="DL.toggleAutoLaunch();"/>
+        <menuseparator/>
+        <menuitem label="Stop All" accesskey="S" command="dl_stop"/>
+        <menuitem label="Retry Stopped" accesskey="R" command="dl_retry"/>
+        <menuitem label="Delete All" accesskey="D" command="dl_delete"/>
+      </menupopup>
+    </menu>
+  </menubar>
+
+  <richlistbox id="dl-list" flex="1" seltype="multiple"
+               ondblclick="DL.open(event);" onkeypress="DL.key(event);"/>
+
+  <hbox id="dl-strip">
+    <scrollbar id="dl-hscroll" orient="horizontal" disabled="true" flex="1"/>
+    <resizer id="dl-resize" dir="bottomright"/>
+  </hbox>
+</window>
