@@ -172,8 +172,7 @@
     </panel>
   </popupset>
 
-  <browser id="pn-browser" type="content-primary" flex="1"
-           disablehistory="false" src="about:blank"/>
+  <browser id="pn-browser" type="content-primary" flex="1" src="about:blank"/>
 
   <hbox id="pn-statusbar">
     <label id="pn-status" flex="1" crop="end" value=""/>
