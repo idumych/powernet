@@ -90,8 +90,9 @@ Where NetPositive and the Haiku Human Interface Guidelines disagree, PowerNet ke
 NetPositive's way: menu items are in title case ("Open Location…", "Select All") as
 NetPositive has them, where the guidelines ask for sentence case.
 
-The Renku OS arm64 package isn't released yet: in testing, HTTPS sites didn't load (its
-bundled NSS failed the TLS handshake). It's being fixed.
+On Renku OS arm64 in QEMU, set the guest's clock first (`date -u MMDDhhmmYYYY`): Renku's
+arm64 image boots at 1970-01-01, and HTTPS (and so Shields' list downloads) can't work with
+that date.
 
 ## Building
 
