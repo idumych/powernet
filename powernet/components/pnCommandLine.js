@@ -30,10 +30,11 @@ function addressFor(cmdLine, arg) {
     return arg;
   }
   if (uri instanceof Ci.nsIFileURL && uri.file.isFile()) {
+    // Haiku keeps a file's type in its BEOS:TYPE attribute (bookmarks have no
+    // extension); Gecko's MIME service only looks at the name.
     Cu.import("resource://powernet/Bookmarks.jsm");
     try {
-      let mime = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
-      if (mime.getTypeFromFile(uri.file) == PNBookmarks.TYPE) {
+      if (PNBookmarks.readAttr(uri.file, "BEOS:TYPE") == PNBookmarks.TYPE) {
         let url = PNBookmarks.urlOf(uri.file);
         if (url)
           return url;
