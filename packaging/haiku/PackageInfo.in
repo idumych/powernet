@@ -24,7 +24,7 @@ provides		{
 	cmd:powernet = @VERSION@
 }
 
-post-install-scripts{
+post-install-scripts	{
 	"boot/post-install/powernet-fonts.sh"
 }
 
