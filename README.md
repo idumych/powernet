@@ -74,9 +74,8 @@ Where NetPositive and the Haiku Human Interface Guidelines disagree, PowerNet ke
 NetPositive's way: menu items are in title case ("Open Location…", "Select All") as
 NetPositive has them, where the guidelines ask for sentence case.
 
-Known problem: after installing the package, web pages may not see the bundled fonts until
-the next boot (fontconfig keeps its old cache; the package's post-install script refreshes
-it at boot).
+Known problem: on Renku OS arm64, HTTPS sites don't load yet (the arm64 package's bundled
+NSS fails the TLS handshake); plain HTTP works. The x86_64 package is not affected.
 
 ## Building
 
