@@ -2,7 +2,8 @@
 
 ac_add_options --enable-application=powernet
 ac_add_options --enable-default-toolkit=cairo-haiku
-ac_add_options --enable-optimize="-O2 -w"
+ac_add_options --enable-optimize="-O3 -w"
+ac_add_options --disable-trace-logging
 ac_add_options --disable-debug
 ac_add_options --disable-tests
 ac_add_options --with-pthreads

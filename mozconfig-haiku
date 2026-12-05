@@ -11,3 +11,7 @@ export CXX=g++
 
 # configure reads mozconfigs with topsrcdir = platform; client.mk with the top.
 . "${topsrcdir%/platform}/packaging/haiku/mozconfig-common"
+
+# mimalloc instead of Haiku's malloc (with -O3, about a quarter faster on Speedometer and MotionMark;
+# x86_64 only until it's tested on arm64).
+ac_add_options --enable-mimalloc
