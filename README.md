@@ -76,11 +76,15 @@ NetPositive, WebPositive or Tracker work too.
 ## Shields
 
 [Shields](https://github.com/idumych/basilisk-shields) blocks ads and trackers with
-EasyList and EasyPrivacy, skips AMP pages and tracking redirects, and hides leftover ad
-boxes. Its shield is the last tool bar button: the badge counts what was blocked on the
-page, and its panel turns Shields off for a site and opens its settings. Shields' core
-is copied unchanged into `powernet/shields` by `tools/sync-shields.sh`; PowerNet has its
-own front end for it (`chrome/content/shields-ui.js`).
+EasyList, EasyPrivacy and the uBlock filters lists, skips AMP pages and tracking
+redirects, and hides leftover ad boxes. It also runs the lists' scriptlet filters, small
+scripts that take ads out of a page's own data before its scripts see it: that is what
+removes YouTube's ads, which come from the same servers as its videos. Its shield is the
+last tool bar button: the badge counts what was blocked on the page, and its panel turns
+Shields off for a site and opens its settings. Shields' core is copied into
+`powernet/shields` by `tools/sync-shields.sh`, with the scriptlet support added in
+PowerNet so far (see `powernet/shields/PROVENANCE`); PowerNet has its own front end for
+it (`chrome/content/shields-ui.js`).
 
 NetPositive used Bitstream's Swis721 and Dutch801, which can't be redistributed.
 PowerNet uses them when they're installed and otherwise ships TeX Gyre Heros, Termes and
@@ -128,6 +132,7 @@ bookmark files (a bookmark opens its address).
 ## Tests
 
     node test/run.js        # bookmark file names and addresses
+    node test/shields-test.js   # Shields' scriptlet filters and scriptlets
 
 ## Licence
 

@@ -10,7 +10,8 @@ rev=$(git -C "$src" rev-parse --short HEAD)
 ver=$(sed -n 's:.*<em\:version>\(.*\)</em\:version>.*:\1:p' "$src/install.rdf")
 rm -rf "$dst"
 mkdir -p "$dst/modules" "$dst/skin"
-for m in Shields ShieldsPolicy ShieldsEngine ShieldsDebounce; do
+# ShieldsScriptlets started in PowerNet: syncing from a Shields without it stops here.
+for m in Shields ShieldsPolicy ShieldsEngine ShieldsDebounce ShieldsScriptlets; do
 	cp "$src/modules/$m.jsm" "$dst/modules/"
 done
 cp "$src/modules/debounce-rules.json" "$dst/modules/"

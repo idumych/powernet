@@ -2,3 +2,13 @@ Shields 0.1.1, from https://github.com/idumych/basilisk-shields at a9e384b
 (copied unchanged by tools/sync-shields.sh; MPL-2.0, see LICENSE and the
 Ported-from notes in modules/). Not copied: bootstrap.js and ShieldsUI.jsm
 (Basilisk's window); PowerNet's front end is chrome/content/shields-ui.js.
+
+Changed in PowerNet since (not in basilisk-shields yet): scriptlet filters
+(##+js(...)) and "!#if" list directives in ShieldsEngine.jsm, the new
+ShieldsScriptlets.jsm, running them in ShieldsPolicy.jsm, the uBlock filters
+lists and "!#include" in Shields.jsm, and their switch on the settings page.
+ShieldsScriptlets.jsm is written for Shields (MPL-2.0) from the behaviour
+uBlock Origin's wiki documents for each scriptlet, not from uBlock Origin's
+code (GPL-3.0). The filter lists themselves are not part of PowerNet: Shields
+downloads them at run time from their publishers (EasyList, EasyPrivacy:
+GPL-3.0 or CC BY-SA 3.0; uBlock filters: GPL-3.0).
