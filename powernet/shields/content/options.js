@@ -38,11 +38,11 @@ function make(tag, props, parent) {
 }
 
 function showSwitches() {
-  for (let name of ["enabled", "blockingOnly", "cosmetic", "deamp", "debounce"]) {
+  for (let name of ["enabled", "blockingOnly", "cosmetic", "scriptlets", "deamp", "debounce"]) {
     $(name).checked = Services.prefs.getBoolPref(PREFS + name);
   }
   let off = !$("enabled").checked;
-  for (let name of ["blockingOnly", "cosmetic", "deamp", "debounce"]) {
+  for (let name of ["blockingOnly", "cosmetic", "scriptlets", "deamp", "debounce"]) {
     $(name).disabled = off || (name != "blockingOnly" && $("blockingOnly").checked);
   }
 }
@@ -55,7 +55,7 @@ function showTotals() {
   }
   let s = engine.stats();
   let text = str("options.totals", [Shields.totalBlocked.toLocaleString(),
-                                    (s.network + s.cosmetic).toLocaleString()]);
+                                    (s.network + s.cosmetic + s.scriptlets).toLocaleString()]);
   if (s.unsupported) {
     text += " " + str("options.unsupported", [s.unsupported.toLocaleString()]);
   }
@@ -120,7 +120,7 @@ function observe(subject, topic, data) {
 const TOPICS = ["shields-settings-changed", "shields-engine-ready", "shields-lists-updated"];
 
 window.addEventListener("load", () => {
-  for (let name of ["enabled", "blockingOnly", "cosmetic", "deamp", "debounce"]) {
+  for (let name of ["enabled", "blockingOnly", "cosmetic", "scriptlets", "deamp", "debounce"]) {
     $(name).addEventListener("change", e => {
       Services.prefs.setBoolPref(PREFS + name, e.target.checked);
     });

@@ -9,10 +9,12 @@
 <!ENTITY blockingOnly "Blocking only">
 <!ENTITY blockingOnly.note "Keep blocking ads and trackers, but leave pages alone otherwise: no hiding of page elements, no AMP or redirect skipping.">
 <!ENTITY cosmetic "Hide leftover ad boxes on pages">
+<!ENTITY scriptlets "Stop ads that pages put in through their own scripts">
+<!ENTITY scriptlets.note "Runs the small fixes that lists such as uBlock filters give for sites like YouTube, whose ads come from the same servers as their videos.">
 <!ENTITY deamp "Open the publisher's page instead of AMP versions">
 <!ENTITY debounce "Skip tracking redirects">
 <!ENTITY lists "Filter lists">
-<!ENTITY lists.note "Lists are downloaded from their publishers and checked for updates every few days.">
+<!ENTITY lists.note "Lists are downloaded from their publishers and checked for updates every few days (or as often as a list asks). They are their publishers' work under their own licences: EasyList and EasyPrivacy by the EasyList authors (GPL-3.0 or CC BY-SA 3.0), uBlock filters by the uBlock Origin team (GPL-3.0).">
 <!ENTITY lists.name "List">
 <!ENTITY lists.updated "Updated">
 <!ENTITY lists.update "Update now">

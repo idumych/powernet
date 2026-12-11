@@ -4,8 +4,8 @@
  * Copyright 2026, Ian Dumych, idumych@gmail.com. */
 
 // Where Shields meets Gecko: a content policy that blocks requests, an observer that
-// hides elements as each document starts, and one that skips tracking redirects and
-// AMP pages for top-level loads.
+// runs scriptlets and hides elements as each document starts, and one that skips
+// tracking redirects and AMP pages for top-level loads.
 
 "use strict";
 
@@ -16,6 +16,7 @@ Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 Cu.import("resource://shields/Shields.jsm");
 Cu.import("resource://shields/ShieldsDebounce.jsm");
+Cu.import("resource://shields/ShieldsScriptlets.jsm");
 
 const CP = Ci.nsIContentPolicy;
 const CONTRACT = "@idumych.github.io/shields-policy;1";
@@ -230,6 +231,13 @@ var ShieldsPolicy = {
       return;
     }
 
+    if (Shields.scriptletsOn) {
+      let rules = engine.scriptletsFor(doc.documentURIObject.host, doc.URL);
+      if (rules.length) {
+        this._runScriptlets(win, rules);
+      }
+    }
+
     if (Shields.cosmeticOn) {
       let host = doc.documentURIObject.host;
       let c = engine.cosmetic(host, doc.URL);
@@ -258,6 +266,28 @@ var ShieldsPolicy = {
     if (win == win.top && Shields.deampOn) {
       win.addEventListener("DOMContentLoaded", () => this._checkAmpPage(win), { once: true });
     }
+  },
+
+  // Runs scriptlets in a page that is just starting (its root element is in, none of
+  // its scripts has run yet).
+  //
+  // They must act on the page's own objects (window.JSON, fetch, XMLHttpRequest...)
+  // without Xray wrappers, and before the page's scripts. A <script> element would be
+  // stopped by the page's Content-Security-Policy (YouTube's has nonces), so they run
+  // in a sandbox instead: it has the page's principal, the page's window as its
+  // prototype and wantXrays: false, so what they touch through `window` is the page's
+  // real objects, and evalInSandbox runs them right now, synchronously, without any
+  // CSP check. The sandbox has its own built-ins (Object, Promise...), which the
+  // scriptlets allow for (see ShieldsScriptlets.jsm).
+  _runScriptlets(win, rules) {
+    let sandbox = Cu.Sandbox(win, {
+      sandboxPrototype: win,
+      wantXrays: false,
+      sameZoneAs: win,
+      sandboxName: "Shields scriptlets",
+    });
+    Cu.evalInSandbox(ShieldsScriptlets.source(rules), sandbox, "latest",
+                     "resource://shields/ShieldsScriptlets.jsm", 1);
   },
 
   _checkAmpPage(win) {

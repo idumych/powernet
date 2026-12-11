@@ -122,7 +122,7 @@ const OPTION_TYPES = {
   font: FROM_FONT,
 };
 
-const SERIAL_VERSION = 1;
+const SERIAL_VERSION = 2; // 2: scriptlets
 const MAX_TOKENS = 256;
 
 // ---------------------------------------------------------------------------
@@ -1094,8 +1094,10 @@ function detectFilterType(line) {
 
 // Ported from adblock-rust src/filters/cosmetic.rs CosmeticFilter::parse,
 // parse_before_sharp and locations_before_sharp. Returns
-// { s: selector, u: unhide (0/1), h: [hosts]|null, nh: [not hosts]|null }.
-function parseCosmeticFilter(line) {
+// { s: selector, u: unhide (0/1), h: [hosts]|null, nh: [not hosts]|null,
+// js: whether it's a scriptlet }. For scriptlets (##+js(...), not in
+// adblock-rust's parser) s is the canonical form made by parseScriptlet.
+function parseCosmeticFilter(line, scriptletOptions) {
   let sharp = line.indexOf("#");
   let second = line.indexOf("#", sharp + 1);
   if (second === -1) {
@@ -1118,7 +1120,10 @@ function parseCosmeticFilter(line) {
     throw UNSUPPORTED;
   }
   let c0 = selector.charCodeAt(0);
-  if (selector.startsWith("+js(") || c0 === 94 /* ^ HTML filter */ ||
+  let scriptlet = selector.startsWith("+js(");
+  if (scriptlet) {
+    selector = parseScriptlet(selector, scriptletOptions);
+  } else if (c0 === 94 /* ^ HTML filter */ ||
       selector.endsWith("}") || UNSUPPORTED_SELECTOR_RE.test(selector)) {
     throw UNSUPPORTED;
   }
@@ -1148,36 +1153,206 @@ function parseCosmeticFilter(line) {
       throw UNSUPPORTED; // double negation
     }
   }
+  if (scriptlet && !selector && !unhide) {
+    throw UNSUPPORTED; // "+js()" only makes sense as an exception
+  }
+  if (scriptlet && !hosts.length && !unhide) {
+    // Generic scriptlets (no site named) would mean code in every page; the
+    // lists have next to none, so they're skipped.
+    throw UNSUPPORTED;
+  }
   return {
     s: selector,
     u: unhide,
     h: hosts.length ? hosts : null,
     nh: notHosts.length ? notHosts : null,
+    js: scriptlet,
   };
+}
+
+// Splits the inside of "+js(...)" into its arguments, the way uBlock Origin's
+// wiki describes the syntax: commas separate arguments, "\," is a literal
+// comma, an argument wrapped in matching ' " or ` quotes is taken literally
+// (commas included) without its quotes, and whitespace around arguments is
+// dropped. Returns the arguments; the first is the scriptlet's name.
+function splitScriptletArgs(inner) {
+  let args = [];
+  let i = 0;
+  let n = inner.length;
+  for (;;) {
+    while (i < n && (inner[i] === " " || inner[i] === "\t")) {
+      i++;
+    }
+    let quote = inner[i];
+    let arg = null;
+    if (quote === "'" || quote === "\"" || quote === "`") {
+      // A quoted argument: up to the matching unescaped quote, if that quote
+      // is followed only by spaces and then a comma or the end.
+      let j = i + 1;
+      let out = "";
+      for (; j < n; j++) {
+        if (inner[j] === "\\" && inner[j + 1] === quote) {
+          out += quote;
+          j++;
+        } else if (inner[j] === quote) {
+          break;
+        } else {
+          out += inner[j];
+        }
+      }
+      let k = j + 1;
+      while (k < n && (inner[k] === " " || inner[k] === "\t")) {
+        k++;
+      }
+      if (j < n && (k >= n || inner[k] === ",")) {
+        arg = out;
+        i = k;
+      }
+    }
+    if (arg === null) {
+      let out = "";
+      for (; i < n; i++) {
+        if (inner[i] === "\\" && inner[i + 1] === ",") {
+          out += ",";
+          i++;
+        } else if (inner[i] === ",") {
+          break;
+        } else {
+          out += inner[i];
+        }
+      }
+      arg = out.trim();
+    }
+    args.push(arg);
+    if (i >= n) {
+      break;
+    }
+    i++; // the comma
+  }
+  return args;
+}
+
+// Parses "+js(name, args...)" into the canonical form the engine stores and
+// matches exceptions by: a JSON array [name, args...] with the name resolved
+// through options.scriptletName (aliases, ".js" suffix). "+js()" (only valid
+// in an exception) is stored as "" and means every scriptlet.
+function parseScriptlet(selector, options) {
+  if (!selector.endsWith(")")) {
+    throw UNSUPPORTED;
+  }
+  let inner = selector.substring(4, selector.length - 1);
+  if (!inner.trim()) {
+    return "";
+  }
+  let args = splitScriptletArgs(inner);
+  let name = args[0].replace(/\.js$/, "");
+  let resolve = options && options.scriptletName;
+  if (resolve) {
+    name = resolve(name);
+    if (!name) {
+      throw UNSUPPORTED; // a scriptlet Shields doesn't have
+    }
+  }
+  if (name.startsWith("trusted-") && !(options && options.trusted)) {
+    throw UNSUPPORTED; // only lists that are trusted may use these
+  }
+  args[0] = name;
+  // Trailing empty arguments carry no meaning.
+  while (args.length > 1 && args[args.length - 1] === "") {
+    args.pop();
+  }
+  return JSON.stringify(args);
+}
+
+// Filter list preprocessor (uBlock Origin's "!#if" directives). Shields
+// answers like a Gecko browser without uBO's HTML filtering: env_firefox is
+// true and every other token is false.
+const PREPROCESSOR_TRUE = new Set(["env_firefox"]);
+
+function preprocessorCondition(expr) {
+  // Supports tokens, "!", "&&", "||" and parentheses.
+  let tokens = expr.match(/!|&&|\|\||\(|\)|[A-Za-z0-9_]+/g) || [];
+  let pos = 0;
+  function primary() {
+    let t = tokens[pos++];
+    if (t === "!") {
+      return !primary();
+    }
+    if (t === "(") {
+      let v = or();
+      pos++; // ")"
+      return v;
+    }
+    return PREPROCESSOR_TRUE.has(t);
+  }
+  function and() {
+    let v = primary();
+    while (tokens[pos] === "&&") {
+      pos++;
+      v = primary() && v;
+    }
+    return v;
+  }
+  function or() {
+    let v = and();
+    while (tokens[pos] === "||") {
+      pos++;
+      v = and() || v;
+    }
+    return v;
+  }
+  return or();
 }
 
 // ---------------------------------------------------------------------------
 // Engine
 // ---------------------------------------------------------------------------
 
-function ShieldsEngine() {
-  // id -> { id, network: [filter], cosmetic: [rule], unsupported: n }
+// options.scriptletName(name): the canonical name of a scriptlet Shields can
+// run, or null; without it every +js() filter is kept under its own name.
+function ShieldsEngine(options) {
+  // id -> { id, network: [filter], cosmetic: [rule], scriptlets: [rule],
+  //         unsupported: n }
   this._lists = new Map();
+  this._scriptletName = (options && options.scriptletName) || null;
   this._dirty = true;
   this._built = null;
   this._generic = null;
 }
 
 ShieldsEngine.prototype = {
+  // options: id, and trusted (the list may use trusted-* scriptlets).
   addList(text, options) {
     let id = (options && options.id) || "list" + this._lists.size;
+    let scriptletOptions = { scriptletName: this._scriptletName,
+                             trusted: !!(options && options.trusted) };
     let network = [];
     let cosmetic = [];
+    let scriptlets = [];
     let unsupported = 0;
+    // "!#if" nesting: one entry per open block, whether its lines are taken.
+    let conditions = [];
+    let active = true;
     let lines = text.split(/\r\n|\r|\n/);
     for (let raw of lines) {
       let line = raw.trim();
       if (!line) {
+        continue;
+      }
+      if (line.startsWith("!#")) {
+        if (line.startsWith("!#if ")) {
+          conditions.push({ parent: active, cond: preprocessorCondition(line.substring(5)) });
+        } else if (line.startsWith("!#else") && conditions.length) {
+          let top = conditions[conditions.length - 1];
+          top.cond = !top.cond;
+        } else if (line.startsWith("!#endif") && conditions.length) {
+          conditions.pop();
+        }
+        let top = conditions[conditions.length - 1];
+        active = !top || (top.parent && top.cond);
+        continue;
+      }
+      if (!active) {
         continue;
       }
       let kind = detectFilterType(line);
@@ -1190,7 +1365,14 @@ ShieldsEngine.prototype = {
       }
       try {
         if (kind === "cosmetic") {
-          cosmetic.push(parseCosmeticFilter(line));
+          let rule = parseCosmeticFilter(line, scriptletOptions);
+          if (rule.js) {
+            delete rule.js;
+            scriptlets.push(rule);
+          } else {
+            delete rule.js;
+            cosmetic.push(rule);
+          }
         } else {
           network.push(parseNetworkFilter(line));
         }
@@ -1205,6 +1387,7 @@ ShieldsEngine.prototype = {
       id: id,
       network: network,
       cosmetic: cosmetic,
+      scriptlets: scriptlets,
       unsupported: unsupported,
     });
     this._dirty = true;
@@ -1239,6 +1422,8 @@ ShieldsEngine.prototype = {
       generic: new Set(),
       hostHide: new Map(),
       hostUnhide: new Map(),
+      hostScriptlets: new Map(),
+      hostScriptletExceptions: new Map(),
       badfiltered: 0,
     };
 
@@ -1288,6 +1473,16 @@ ShieldsEngine.prototype = {
         }
         for (let h of (rule.nh || [])) {
           addToMultiMap(negTarget, h, rule.s);
+        }
+      }
+      // Scriptlets always name sites (parseCosmeticFilter drops generic ones).
+      for (let rule of list.scriptlets) {
+        let target = rule.u ? built.hostScriptletExceptions : built.hostScriptlets;
+        for (let h of (rule.h || [])) {
+          addToMultiMap(target, h, rule.s);
+        }
+        for (let h of (rule.nh || [])) {
+          addToMultiMap(built.hostScriptletExceptions, h, rule.s);
         }
       }
     }
@@ -1388,6 +1583,58 @@ ShieldsEngine.prototype = {
     return result;
   },
 
+  // The scriptlets to run in a document at hostname (url: its address, for
+  // $document exceptions), as [[name, args...], ...] (rules for the host itself
+  // first, then its parent domains, each in list order), without
+  // those a #@#+js(...) exception turns off there; #@#+js() turns off all.
+  scriptletsFor(hostname, url) {
+    let built = this._ensureBuilt();
+    let host = (hostname || "").toLowerCase();
+    if (host.endsWith(".")) {
+      host = host.substring(0, host.length - 1);
+    }
+    if (!host || !built.hostScriptlets.size) {
+      return [];
+    }
+    let keys = hostnameKeys(host);
+    let found = [];
+    for (let k of keys) {
+      let list = built.hostScriptlets.get(k);
+      if (list) {
+        found.push.apply(found, list);
+      }
+    }
+    if (!found.length) {
+      return [];
+    }
+    let docUrl = url || "https://" + host + "/";
+    let req = makeRequest({ url: docUrl, type: "document", sourceUrl: docUrl });
+    if (req && built.documentExceptions.check(req)) {
+      return [];
+    }
+    let off = new Set();
+    for (let k of keys) {
+      let list = built.hostScriptletExceptions.get(k);
+      if (list) {
+        for (let s of list) {
+          off.add(s);
+        }
+      }
+    }
+    if (off.has("")) {
+      return [];
+    }
+    let seen = new Set();
+    let out = [];
+    for (let s of found) {
+      if (!off.has(s) && !seen.has(s)) {
+        seen.add(s);
+        out.push(JSON.parse(s));
+      }
+    }
+    return out;
+  },
+
   genericSelectors() {
     let built = this._ensureBuilt();
     if (!this._generic) {
@@ -1398,13 +1645,15 @@ ShieldsEngine.prototype = {
 
   stats() {
     let built = this._ensureBuilt();
-    let out = { network: 0, cosmetic: 0, unsupported: 0, lists: {},
+    let out = { network: 0, cosmetic: 0, scriptlets: 0, unsupported: 0, lists: {},
                 badfiltered: built.badfiltered };
     for (let list of this._lists.values()) {
       out.network += list.network.length;
       out.cosmetic += list.cosmetic.length;
+      out.scriptlets += list.scriptlets.length;
       out.unsupported += list.unsupported;
-      out.lists[list.id] = list.network.length + list.cosmetic.length;
+      out.lists[list.id] = list.network.length + list.cosmetic.length +
+                           list.scriptlets.length;
     }
     return out;
   },
@@ -1417,6 +1666,7 @@ ShieldsEngine.prototype = {
         unsupported: list.unsupported,
         n: list.network.map(f => [f.m, f.x, f.f, f.h, f.d, f.nd, f.r]),
         c: list.cosmetic.map(c => [c.s, c.u, c.h, c.nh]),
+        j: list.scriptlets.map(c => [c.s, c.u, c.h, c.nh]),
       });
     }
     return JSON.stringify({ v: SERIAL_VERSION, lists: lists });
@@ -1436,6 +1686,7 @@ ShieldsEngine.deserialize = function(text) {
       network: l.n.map(a => ({ m: a[0], x: a[1], f: a[2], h: a[3], d: a[4],
                                nd: a[5], r: a[6] })),
       cosmetic: l.c.map(a => ({ s: a[0], u: a[1], h: a[2], nh: a[3] })),
+      scriptlets: l.j.map(a => ({ s: a[0], u: a[1], h: a[2], nh: a[3] })),
     });
   }
   engine.finalize();

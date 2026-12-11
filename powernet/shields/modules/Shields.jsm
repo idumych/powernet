@@ -4,7 +4,7 @@
  * Copyright 2026, Ian Dumych, idumych@gmail.com. */
 
 // The Shields service: filter lists (download, cache), settings, per-site switches,
-// blocked counts per page and the cosmetic stylesheets.
+// blocked counts per page, the cosmetic stylesheets and the scriptlets.
 
 "use strict";
 
@@ -17,15 +17,18 @@ Cu.import("resource://gre/modules/osfile.jsm");
 Cu.importGlobalProperties(["XMLHttpRequest"]);
 Cu.import("resource://shields/ShieldsEngine.jsm");
 Cu.import("resource://shields/ShieldsDebounce.jsm");
+Cu.import("resource://shields/ShieldsScriptlets.jsm");
 
 XPCOMUtils.defineLazyServiceGetter(this, "gStyleSheets",
   "@mozilla.org/content/style-sheet-service;1", "nsIStyleSheetService");
 
 const PREFS = "extensions.shields.";
 // Bump when the engine's serialised form changes, so old caches are rebuilt.
-const ENGINE_FORMAT = 1;
-// Lists are fetched again after this long (EasyList's own "Expires" is 4 days).
+const ENGINE_FORMAT = 2;
+// Lists are fetched again after this long (EasyList's own "Expires" is 4 days),
+// or sooner when a list's "! Expires:" line asks for it (not below an hour).
 const LIST_MAX_AGE_MS = 4 * 24 * 3600 * 1000;
+const LIST_MIN_AGE_MS = 3600 * 1000;
 const UPDATE_CHECK_MS = 6 * 3600 * 1000;
 const FIRST_CHECK_MS = 60 * 1000;
 const HOST_SHEET_CACHE = 200;
@@ -40,7 +43,16 @@ const DEFAULT_LISTS = [
     enabled: false },
   { id: "fanboy-annoyance", title: "Fanboy's Annoyance List",
     url: "https://secure.fanboy.co.nz/fanboy-annoyance.txt", enabled: false },
+  // uBlock Origin's own lists (GPL-3.0, github.com/uBlockOrigin/uAssets): the
+  // scriptlet rules that remove YouTube's ads are in these two.
+  { id: "ublock-filters", title: "uBlock filters",
+    url: "https://ublockorigin.github.io/uAssets/filters/filters.txt", enabled: true },
+  { id: "ublock-quick-fixes", title: "uBlock filters - Quick fixes",
+    url: "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt", enabled: true },
 ];
+
+// Lists allowed to use trusted-* scriptlets, as uBlock Origin allows only its own.
+const TRUSTED_LISTS = new Set(["ublock-filters", "ublock-quick-fixes"]);
 
 function setDefaultPrefs() {
   let d = Services.prefs.getDefaultBranch(PREFS);
@@ -48,9 +60,11 @@ function setDefaultPrefs() {
   d.setBoolPref("cosmetic", true);
   d.setBoolPref("deamp", true);
   d.setBoolPref("debounce", true);
+  d.setBoolPref("scriptlets", true);
   d.setBoolPref("blockingOnly", false);
   d.setCharPref("lists", JSON.stringify(DEFAULT_LISTS));
   d.setCharPref("listsUpdated", "{}");
+  d.setCharPref("listsExpires", "{}");
   d.setIntPref("totalBlocked", 0);
 }
 
@@ -132,6 +146,7 @@ var Shields = {
   get cosmeticOn() { return this.enabled && !this.blockingOnly && prefBool("cosmetic"); },
   get deampOn() { return this.enabled && !this.blockingOnly && prefBool("deamp"); },
   get debounceOn() { return this.enabled && !this.blockingOnly && prefBool("debounce"); },
+  get scriptletsOn() { return this.enabled && !this.blockingOnly && prefBool("scriptlets"); },
 
   get lists() {
     let lists;
@@ -139,6 +154,12 @@ var Shields = {
       lists = JSON.parse(Services.prefs.getCharPref(PREFS + "lists"));
     } catch (e) {
       lists = DEFAULT_LISTS;
+    }
+    // Lists added to the defaults since the user's list settings were saved.
+    for (let d of DEFAULT_LISTS) {
+      if (!lists.some(l => l.id == d.id)) {
+        lists.push(Object.assign({}, d));
+      }
     }
     return lists;
   },
@@ -164,6 +185,31 @@ var Shields = {
     }
     map[id] = when;
     Services.prefs.setCharPref(PREFS + "listsUpdated", JSON.stringify(map));
+  },
+
+  // How long a list stays fresh: its own "! Expires:" if it gave one.
+  _listMaxAge(id) {
+    let ms = 0;
+    try {
+      ms = JSON.parse(Services.prefs.getCharPref(PREFS + "listsExpires"))[id] || 0;
+    } catch (e) {}
+    return ms ? Math.min(LIST_MAX_AGE_MS, Math.max(LIST_MIN_AGE_MS, ms)) : LIST_MAX_AGE_MS;
+  },
+
+  _setListExpires(id, text) {
+    let m = /^! Expires: *(\d+) *(hour|day)/m.exec(text.substring(0, 2000));
+    let map;
+    try {
+      map = JSON.parse(Services.prefs.getCharPref(PREFS + "listsExpires"));
+    } catch (e) {
+      map = {};
+    }
+    if (m) {
+      map[id] = Number(m[1]) * (m[2] == "hour" ? 3600 : 24 * 3600) * 1000;
+    } else {
+      delete map[id];
+    }
+    Services.prefs.setCharPref(PREFS + "listsExpires", JSON.stringify(map));
   },
 
   // Subscribe to a list by its address. Returns the new entry.
@@ -288,11 +334,12 @@ var Shields = {
           continue;
         }
         let age = Date.now() - this.listUpdated(l.id);
-        if (!force && age < LIST_MAX_AGE_MS && await OS.File.exists(this._listPath(l.id))) {
+        if (!force && age < this._listMaxAge(l.id) && await OS.File.exists(this._listPath(l.id))) {
           continue;
         }
         try {
-          let text = await this._fetch(l.url);
+          let text = await this._fetchList(l.url);
+          this._setListExpires(l.id, text);
           await OS.File.writeAtomic(this._listPath(l.id), text,
                                     { encoding: "utf-8", tmpPath: this._listPath(l.id) + ".tmp" });
           this._setListUpdated(l.id, Date.now());
@@ -310,6 +357,25 @@ var Shields = {
     let clear = () => { this._updating = null; };
     this._updating.then(clear, clear);
     return this._updating;
+  },
+
+  // A list with its "!#include file" lines (uBlock Origin's lists are split
+  // into parts this way) replaced by those files, which must sit next to it.
+  async _fetchList(url) {
+    let text = await this._fetch(url);
+    let parts = text.split(/^!#include +(\S+)[ \t]*\r?$/m);
+    if (parts.length == 1) {
+      return text;
+    }
+    let out = [parts[0]];
+    for (let i = 1; i < parts.length; i += 2) {
+      let name = parts[i];
+      if (/^[\w.-]+$/.test(name) && !name.startsWith(".")) {
+        out.push(await this._fetch(url.replace(/[^/]*$/, name)));
+      }
+      out.push(parts[i + 1]);
+    }
+    return out.join("\n");
   },
 
   _fetch(url) {
@@ -368,7 +434,8 @@ var Shields = {
       // no cache, or an old one
     }
     if (!engine) {
-      engine = new ShieldsEngine();
+      engine = new ShieldsEngine({ scriptletName: ShieldsScriptlets.canonicalName });
+      let parseMs = 0;
       for (let s of sources) {
         let text;
         try {
@@ -376,9 +443,14 @@ var Shields = {
         } catch (e) {
           continue;
         }
-        engine.addList(text, { id: s.id });
+        let start = Date.now();
+        engine.addList(text, { id: s.id, trusted: TRUSTED_LISTS.has(s.id) });
+        parseMs += Date.now() - start;
       }
+      let start = Date.now();
       engine.finalize();
+      parseMs += Date.now() - start;
+      Services.console.logStringMessage("Shields: lists parsed in " + parseMs + " ms");
       await OS.File.writeAtomic(cachePath, JSON.stringify({ key: key, engine: engine.serialize() }),
                                 { encoding: "utf-8", tmpPath: cachePath + ".tmp" });
     }
