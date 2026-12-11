@@ -3,7 +3,7 @@
 Primary target: **Haiku R1/beta6 x86_64** (the `.hpkg` built in a beta6 VM), installed on a
 fresh R1/beta6 (`haiku-b6-test`), with no TeX Gyre fonts installed by hand. Also:
 **Renku OS x86_64** (the same `.hpkg`) and **Renku OS arm64** (the arm64 `.hpkg`, in Renku's
-arm64 image under QEMU; emulated, allowed once for 0.1.0).
+arm64 image under QEMU; emulated).
 
 `{p}` below is the platform name (`haiku`, `renku`, `haiku-arm64`); type it literally so
 each platform's evidence differs. UI elements are named by their labels.
@@ -90,6 +90,27 @@ in the running PowerNet, and `ps | grep -c /powernet` shows one team (`{p}-comma
 Steps: with PowerNet running, `powernet -no-remote -profile /tmp/pn2 about:blank`.
 PASS when: a second PowerNet runs alongside (two teams), each with its own window
 (`{p}-second-instance.txt`).
+
+### youtube
+Steps: guest clock set; fresh profile; open `https://www.youtube.com/` once so Shields'
+lists are downloaded (the panel's settings page shows them with a date). Open the Error
+Console (`powernet -jsconsole`, part of UXP's toolkit) and evaluate
+`Components.utils.import("file:///boot/home/yt-probe.jsm")`: the release's test-only probe
+(kept with the release evidence, not in the package) logs, once a second, whether
+YouTube's player is showing an ad (`ad-showing` on `#movie_player`), the ad entries
+(`adPlacements`, `playerAds`, `adSlots`) in its player data, and the video's time, to
+`/boot/home/yt-probe.log`. Then:
+1. Shields off for youtube.com (the panel's switch): open the same list of public watch
+   pages, about 40 s each, and click a related video on some (YouTube's own navigation).
+2. Shields on for youtube.com: the same pages.
+
+No account, no sign-in.
+PASS when: with Shields off, the player data has ad entries on at least one page (proof
+that ads were served to this VM); with Shields on, no page has ad entries or shows an ad,
+and every video's time advances (it plays). `{p}-youtube.txt` holds the per-page counts,
+with the line `shields-on pages=N ad-pages=0 playing=N`; the screenshots show an ad (off)
+and the playing video (on). If YouTube serves no ads to the VM even with Shields off, the
+check is FAIL (nothing proven), not PASS.
 
 ## Further checks (record the result in the notes; not gated)
 

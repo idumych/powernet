@@ -22,7 +22,7 @@ Envoi's and Basilisk's arm64 packages.
     make -C ~/.cache/powernet-arm64/obj package MOZ_DISABLE_PRECOMPILED_STARTUPCACHE=1
     sh packaging/haiku/build-hpkg.sh ~/.cache/powernet-arm64/obj dist arm64
 
-which gives `dist/powernet-0.1.0-1-arm64.hpkg`.
+which gives `dist/powernet-0.1.1-1-arm64.hpkg`.
 
 `build-deps.sh` builds the sysroot: Renku's arm64 ports (libffi, fontconfig, freetype, zlib,
 libiconv, libjpeg_turbo and what they need), plus NSPR 4.39, NSS 3.133 and libevent 2.1.13,

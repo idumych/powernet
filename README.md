@@ -7,11 +7,26 @@
 browser of BeOS 5. It runs on UXP, the Unified XUL Platform, with the Haiku engine work
 from [idumych/uxp-haiku](https://github.com/idumych/uxp-haiku).
 
+> **[Download PowerNet 0.1.1](https://github.com/idumych/powernet/releases/tag/v0.1.1)**
+> for Haiku R1/beta6 and Renku OS x86_64: `pkgman install ./powernet-0.1.1-1-x86_64.hpkg`;
+> for Renku OS arm64: `pkgman install ./powernet-0.1.1-1-arm64.hpkg`.
+> PowerNet then appears in the Deskbar's Applications menu. See [Status](#status).
+
 PowerNet is an independent community project. It isn't affiliated with Be, Inc., its
 successors, or any other browser project.
 
-**Status:** early work (0.1.0). The browser window, its Find, Open Location, Downloads,
-Preferences and About windows, bookmarks, Shields and the Haiku package work.
+## Features
+
+- **NetPositive's browser window**, menus and shortcuts, with Find, Open Location,
+  Downloads, Preferences and About windows, drawn with Haiku's own controls.
+- **Shields** blocks ads and trackers (EasyList, EasyPrivacy, uBlock filters), with a count
+  and a per-site switch. New in 0.1.1: it **removes YouTube's ads** (pre-roll and in-video
+  ads), with the lists' scriptlet filters.
+- **Bookmarks are Tracker files**, as in NetPositive; downloads go straight to the Downloads
+  folder.
+- `powernet ADDRESS-OR-FILE` opens pages, also in an already running PowerNet.
+- Faster than 0.1.0: built with -O3, and on x86_64 with the mimalloc allocator (about a
+  quarter faster on Speedometer and MotionMark in a VM).
 
 ## Screenshots
 
@@ -42,6 +57,22 @@ A download is saved straight to the Downloads folder, and the Downloads window s
 ![PowerNet on Renku OS arm64](docs/screenshots/renku-arm64.png)
 
 PowerNet on Renku OS arm64 (in QEMU), started from Terminal with an address.
+
+## Status
+
+Early work (0.1.1). The browser window, its other windows, bookmarks, Shields and the
+packages work; see the [release notes](https://github.com/idumych/powernet/releases/tag/v0.1.1)
+for what was tested where.
+
+| Package | Tested on |
+|---|---|
+| `powernet-0.1.1-1-x86_64.hpkg` | Haiku R1/beta6 and Renku OS x86_64, in QEMU/KVM |
+| `powernet-0.1.1-1-arm64.hpkg` | Renku OS arm64, in QEMU (emulated; not on arm64 hardware) |
+
+Known limits: Haiku draws Find with a normal title tab; some Preferences fields sit further
+right than in NetPositive (Haiku's larger system font); YouTube's ads are removed by filter
+lists that YouTube keeps working around, so a change on YouTube's side can bring them back
+until the lists are updated (Shields refreshes them by itself).
 
 ## NetPositive's layout, Haiku's controls
 
@@ -114,11 +145,11 @@ PowerNet is a UXP application of its own (`--enable-application=powernet`): a
     make -C ../obj package MOZ_DISABLE_PRECOMPILED_STARTUPCACHE=1
     packaging/haiku/build-hpkg.sh ../obj dist
 
-which gives `dist/powernet-0.1.0-1-x86_64.hpkg`. It installs PowerNet in `apps/PowerNet`,
+which gives `dist/powernet-0.1.1-1-x86_64.hpkg`. It installs PowerNet in `apps/PowerNet`,
 the `powernet` command, a Deskbar entry, and the TeX Gyre fonts as system fonts
 (`data/fonts/otfonts/PowerNet`), so web pages can use them as well as the browser window.
 
-The Renku OS arm64 package (`powernet-0.1.0-1-arm64.hpkg`) is cross-built on an x86_64 Linux
+The Renku OS arm64 package (`powernet-0.1.1-1-arm64.hpkg`) is cross-built on an x86_64 Linux
 host: see [packaging/haiku/arm64/README.md](packaging/haiku/arm64/README.md).
 
 The application's build files are in `powernet/` next to the chrome
