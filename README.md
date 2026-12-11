@@ -1,5 +1,7 @@
 # PowerNet
 
+![PowerNet: NetPositive, back on the web. Screenshots of the Preferences, PowerNet on Renku OS arm64, Find and the Shields panel on Haiku](docs/hero.png)
+
 **PowerNet** is a web browser for [Haiku](https://www.haiku-os.org/) and
 [Renku OS](https://github.com/RenkuOS/Source) that looks and works like NetPositive, the
 browser of BeOS 5. It runs on UXP, the Unified XUL Platform, with the Haiku engine work

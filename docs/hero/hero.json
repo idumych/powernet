@@ -1,0 +1,14 @@
+{
+  "name": "PowerNet",
+  "title": ["NetPositive,", "back on the web."],
+  "subtitle": ["A web browser for Haiku and Renku OS that looks", "and works like BeOS 5's NetPositive, on UXP."],
+  "chips": [["Renku OS", ".hpkg"], ["Haiku", ".hpkg"], ["x86_64", "arm64"], ["UXP", "engine"]],
+  "footer": "bookmarks  ·  downloads  ·  Shields",
+  "style": "beos",
+  "cards": [
+    {"path": "../screenshots/haiku-preferences.png", "caption": "Preferences", "crop": [0, 22, 412, 337], "x": 590, "y": 50, "width": 300, "angle": 3},
+    {"path": "../screenshots/renku-arm64.png", "caption": "PowerNet · Renku OS arm64", "crop": [60, 0, 768, 330], "x": 920, "y": 30, "width": 330, "angle": -4},
+    {"path": "../screenshots/haiku-find.png", "caption": "Find", "crop": [0, 22, 624, 330], "x": 600, "y": 340, "width": 290, "angle": -3},
+    {"path": "../screenshots/haiku-shields.png", "caption": "Shields · Haiku", "crop": [0, 22, 624, 470], "x": 830, "y": 250, "width": 380, "angle": 2}
+  ]
+}
